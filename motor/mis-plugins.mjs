@@ -13,7 +13,8 @@ const TEXTOS = {
     revisa: 'Te mandamos un código de 6 números a', codigo: 'Código', entrar: 'Entrar', entrando: 'Entrando…',
     otro: 'Usar otro correo', reenviar: 'Mandar otro código', reenviado: 'Listo, te mandamos otro',
     malCorreo: 'Revisa el correo, parece incompleto', malCodigo: 'Ese código no es correcto o ya venció',
-    falla: 'No pudimos conectar. Revisa tu internet e intenta otra vez',
+    falla: 'No pudimos conectar. Revisa tu internet e intenta otra vez', muchos: 'Demasiados intentos. Espera 10 minutos y vuelve a probar',
+    reintentar: 'Intentar otra vez', vencio: 'Tu sesión terminó. Pide otro código para entrar', sinArchivo: 'El instalador estará aquí muy pronto',
     version: 'Versión', descargar: 'Descargar para', tambien: 'También para', clave: 'Tu clave', copiar: 'Copiar', copiada: 'Copiada',
     compus: 'Computadoras', de: 'de', liberar: 'Liberar', seguro: '¿Liberar este lugar?', si: 'Sí', no: 'No', desde: 'desde',
     pasos: ['Descarga e instala', 'Ábrelo en tu DAW', 'Pega tu clave y listo'],
@@ -28,6 +29,8 @@ const TEXTOS = {
     otro: 'Use another email', reenviar: 'Send another code', reenviado: 'Done, we sent another one',
     malCorreo: 'Check the email, it looks incomplete', malCodigo: 'That code is wrong or has expired',
     falla: 'We could not connect. Check your internet and try again',
+    muchos: 'Too many attempts. Wait 10 minutes and try again', reintentar: 'Try again',
+    vencio: 'Your session ended. Ask for a new code to sign in', sinArchivo: 'The installer will be here very soon',
     version: 'Version', descargar: 'Download for', tambien: 'Also for', clave: 'Your key', copiar: 'Copy', copiada: 'Copied',
     compus: 'Computers', de: 'of', liberar: 'Free up', seguro: 'Free up this spot?', si: 'Yes', no: 'No', desde: 'since',
     pasos: ['Download and install', 'Open it in your DAW', 'Paste your key and go'],
@@ -37,21 +40,47 @@ const TEXTOS = {
 };
 
 // ---------------------------------------------------------------- datos
-// Por ahora solo existe la versión de ejemplo. La real tendrá estas mismas funciones y hablará con nuestro servidor.
+// Hay dos versiones con las mismas funciones: la real, que habla con nuestro servidor (~/Documents/estudio-servidor), y la
+// de ejemplo, que sale en localhost. Para probar la real en localhost: ?servidor=http://localhost:8791
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let compras = [
   { plugin: 'TEXGEN', clave: 'TEXGEN-EJEMPLO1-0000-4000-8000-000000000001', limite: 3,
     compus: [{ id: 'a', nombre: 'MacBook Pro', fecha: '2026-12-22' }, { id: 'b', nombre: 'iMac del estudio', fecha: '2026-12-22' }] },
   { plugin: 'SUPER EVIL DUCK', clave: 'DUCK-EJEMPLO2-0000-4000-8000-000000000002', limite: 3, compus: [] },
 ];
-const datos = {
+const ejemplo = {
   ejemplo: true,
   async pedirCodigo() { await espera(500); },
   async entrar(correo, codigo) { await espera(500); return codigo !== '000000'; },
   async compras(correo) { return correo.startsWith('nuevo@') ? [] : compras; },
-  async liberar(clave, id) { await espera(300); compras = compras.map((c) => (c.clave === clave ? { ...c, compus: c.compus.filter((x) => x.id !== id) } : c)); },
+  async liberar(compra, id) { await espera(300); compras = compras.map((c) => (c.clave === compra.clave ? { ...c, compus: c.compus.filter((x) => x.id !== id) } : c)); },
   descargar: null,
 };
+
+let pase = ''; // lo da el servidor al entrar; vive solo mientras la página siga abierta
+async function pedir(ruta, cuerpo = {}) {
+  const r = await fetch(SERVIDOR + ruta, { method: 'POST', body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(20000),
+    headers: { 'Content-Type': 'application/json', ...(pase && { Authorization: `Bearer ${pase}` }) } });
+  if (!r.ok) throw Object.assign(new Error(`servidor ${r.status}`), { status: r.status });
+  return r.json();
+}
+const real = {
+  pedirCodigo: (correo, idioma) => pedir('/codigo', { correo, idioma }),
+  async entrar(correo, codigo) {
+    try { pase = (await pedir('/entrar', { correo, codigo })).sesion; return true; }
+    catch (e) { if (e.status === 401) return false; throw e; }
+  },
+  compras: async () => (await pedir('/compras')).compras,
+  liberar: (compra, compu) => pedir('/liberar', { licencia: compra.id, compu }),
+  async descargar(compra, so) { // los enlaces de descarga vencen: se pide uno nuevo en cada clic
+    const url = (await real.compras()).find((c) => c.id === compra.id)?.archivos[so]?.url;
+    if (!url) throw new Error('sin archivo');
+    location.href = url;
+  },
+  salir() { pase = ''; },
+};
+const SERVIDOR = LOCAL ? new URLSearchParams(location.search).get('servidor') : CONTENIDO.cuenta?.servidor;
+const datos = SERVIDOR ? real : ejemplo;
 
 // ---------------------------------------------------------------- pantalla
 function h(tipo, props = {}, ...hijos) {
@@ -85,6 +114,7 @@ export function abrirCuenta(idioma = idiomaActual()) {
     dlg.remove();
     if (location.hash === '#mis-plugins') history.replaceState(null, '', location.pathname + location.search);
   };
+  const problemaDe = (e) => (e.status === 429 ? T.muchos : T.falla);
   const pintar = (...x) => { cuerpo.replaceChildren(...x.filter(Boolean)); dlg.scrollTop = 0; };
 
   // Un formulario de un solo campo: lo usan el correo y el código.
@@ -100,18 +130,18 @@ export function abrirCuenta(idioma = idiomaActual()) {
       if (mal) return entrada.focus();
       b.disabled = true; b.textContent = ocupado;
       try { const problema = await enviar(v); if (problema) { aviso.textContent = problema; entrada.select(); } }
-      catch { aviso.textContent = T.falla; }
+      catch (e) { aviso.textContent = problemaDe(e); }
       b.disabled = false; b.textContent = boton;
     } }, h('h2', {}, T.titulo), h('p', { class: 'mp-txt' }, ...texto), h('label', { htmlFor: 'mp-campo' }, campo.etiqueta), entrada, b, aviso, abajo?.(aviso));
     dlg.classList.remove('ancho');
     pintar(f); entrada.focus();
   }
 
-  const pantallaCorreo = () => formulario({
-    texto: [T.intro], boton: T.enviar, ocupado: T.enviando,
+  const pantallaCorreo = (texto = T.intro) => formulario({
+    texto: [texto], boton: T.enviar, ocupado: T.enviando,
     campo: { etiqueta: T.correo, type: 'email', autocomplete: 'email', maxLength: 200, spellcheck: false },
     valida: (v) => (/^\S+@\S+\.\S+$/.test(v) ? '' : T.malCorreo),
-    enviar: async (v) => { await datos.pedirCodigo(v); pantallaCodigo(v); },
+    enviar: async (v) => { await datos.pedirCodigo(v, idioma); pantallaCodigo(v); },
   });
 
   const pantallaCodigo = (correo) => formulario({
@@ -121,16 +151,24 @@ export function abrirCuenta(idioma = idiomaActual()) {
     valida: (v) => (/^\d{6}$/.test(v) ? '' : T.malCodigo),
     enviar: async (v) => { if (!(await datos.entrar(correo, v))) return T.malCodigo; sesion = correo; await biblioteca(); },
     abajo: (aviso) => h('div', { class: 'mp-links' },
-      h('button', { type: 'button', onclick: pantallaCorreo }, T.otro),
-      h('button', { type: 'button', onclick: async () => { try { await datos.pedirCodigo(correo); aviso.textContent = T.reenviado; } catch { aviso.textContent = T.falla; } } }, T.reenviar)),
+      h('button', { type: 'button', onclick: () => pantallaCorreo() }, T.otro),
+      h('button', { type: 'button', onclick: async () => { try { await datos.pedirCodigo(correo, idioma); aviso.textContent = T.reenviado; } catch (e) { aviso.textContent = problemaDe(e); } } }, T.reenviar)),
   });
 
+  const salir = () => { sesion = ''; datos.salir?.(); };
+
   async function biblioteca() {
-    const lista = await datos.compras(sesion);
+    let lista;
+    try { lista = await datos.compras(sesion); }
+    catch (e) {
+      if (e.status === 401) { salir(); return pantallaCorreo(T.vencio); }
+      return pintar(h('div', { class: 'mp-nada' }, h('h2', {}, T.titulo), h('p', { class: 'mp-txt', role: 'status' }, problemaDe(e)),
+        h('button', { type: 'button', class: 'mp-boton', onclick: biblioteca }, T.reintentar)));
+    }
     dlg.classList.add('ancho');
     pintar(
       h('header', { class: 'mp-cab' }, h('h2', { tabIndex: -1 }, T.titulo),
-        h('div', { class: 'mp-links' }, h('span', {}, sesion), h('button', { type: 'button', onclick: () => { sesion = ''; pantallaCorreo(); } }, T.salir))),
+        h('div', { class: 'mp-links' }, h('span', {}, sesion), h('button', { type: 'button', onclick: () => { salir(); pantallaCorreo(); } }, T.salir))),
       ...(lista.length ? lista.map(tarjeta) : [h('div', { class: 'mp-nada' }, h('h3', {}, T.nada), h('p', { class: 'mp-txt' }, T.nadaTxt),
         h('button', { type: 'button', class: 'mp-boton', onclick: () => { dlg.close(); document.querySelectorAll('.est-views button')[1]?.click(); } }, T.tienda))]));
     cuerpo.querySelector('h2').focus({ preventScroll: true });
@@ -140,7 +178,12 @@ export function abrirCuenta(idioma = idiomaActual()) {
     const P = CONTENIDO.plugins.find((p) => p.name === compra.plugin) || { name: compra.plugin };
     const win = /Windows/i.test(navigator.userAgent), so = win ? 'Windows' : 'Mac', otro = win ? 'Mac' : 'Windows';
     const estado = h('p', { class: 'mp-aviso', role: 'status' });
-    const bajar = (s) => () => (datos.descargar ? datos.descargar(compra, s) : (estado.textContent = `${T.descargaEjemplo} (${s})`));
+    const hay = (s) => datos.ejemplo || compra.archivos?.[s], v = datos.ejemplo ? (P.version || '').replace('v', '') : (compra.archivos?.[so] || compra.archivos?.[otro])?.version;
+    const bajar = (s) => async () => {
+      if (datos.ejemplo) { estado.textContent = `${T.descargaEjemplo} (${s})`; return; }
+      estado.textContent = '';
+      try { await datos.descargar(compra, s); } catch (e) { estado.textContent = problemaDe(e); }
+    };
     const copiar = h('button', { type: 'button', onclick: async () => {
       try { await navigator.clipboard.writeText(compra.clave); copiar.textContent = T.copiada; setTimeout(() => { copiar.textContent = T.copiar; }, 1600); }
       catch { getSelection().selectAllChildren(clave); } // sin permiso para copiar: la deja seleccionada
@@ -154,7 +197,7 @@ export function abrirCuenta(idioma = idiomaActual()) {
       const pregunta = () => {
         const no = h('button', { type: 'button', onclick: normal }, T.no);
         li.replaceChildren(h('span', {}, T.seguro), h('span', { class: 'mp-sino' }, h('button', { type: 'button', onclick: async () => {
-          try { await datos.liberar(compra.clave, c.id); await biblioteca(); } catch { normal(); estado.textContent = T.falla; }
+          try { await datos.liberar(compra, c.id); await biblioteca(); } catch (e) { normal(); estado.textContent = problemaDe(e); }
         } }, T.si), no));
         no.focus();
       };
@@ -165,9 +208,10 @@ export function abrirCuenta(idioma = idiomaActual()) {
     return h('article', { class: `mp-plugin ${P.finish || ''}` },
       h('img', { src: P.gui || CONTENIDO.archivos.gui, alt: '', loading: 'lazy' }),
       h('div', { class: 'mp-info' },
-        h('div', { class: 'mp-nombre' }, h('h3', {}, P.finish === 'texgen' ? 'texgen' : P.name), h('small', {}, `${T.version} ${(P.version || '').replace('v', '')}`)),
-        h('button', { type: 'button', class: 'mp-boton', onclick: bajar(so) }, `${T.descargar} ${so}`),
-        h('div', { class: 'mp-links' }, h('button', { type: 'button', onclick: bajar(otro) }, `${T.tambien} ${otro}`)),
+        h('div', { class: 'mp-nombre' }, h('h3', {}, P.finish === 'texgen' ? 'texgen' : P.name), v && h('small', {}, `${T.version} ${v}`)),
+        hay(so) && h('button', { type: 'button', class: 'mp-boton', onclick: bajar(so) }, `${T.descargar} ${so}`),
+        hay(otro) && h('div', { class: 'mp-links' }, h('button', { type: 'button', onclick: bajar(otro) }, `${T.tambien} ${otro}`)),
+        !hay(so) && !hay(otro) && h('p', { class: 'mp-aviso' }, T.sinArchivo),
         estado,
         h('small', {}, T.clave), h('div', { class: 'mp-clave' }, clave, copiar),
         compra.compus.length
@@ -237,6 +281,6 @@ document.head.append(h('style', {}, `
 @media (prefers-reduced-motion:reduce){.mp[open]{animation:none}}
 `));
 
-const porEnlace = () => { if (location.hash === '#mis-plugins' && cuentaVisible()) abrirCuenta(); };
+const porEnlace = () => { if (location.hash === '#mis-plugins') abrirCuenta(); };
 addEventListener('hashchange', porEnlace);
 porEnlace();
