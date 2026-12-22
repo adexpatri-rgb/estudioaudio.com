@@ -63,7 +63,7 @@ export const CONTENIDO = {
       name: 'TEXGEN',
       type: { es: 'Textura granular en tiempo real · ping-pong · echo · glitch', en: 'Real-time granular texture · ping-pong · echo · glitch' },
       tagline: { es: 'Convierte tu audio en textura.', en: 'Turn your audio into texture.' },
-      version: 'v2.7',
+      version: 'v1.0',
       desc: {
         es: 'Un efecto que toma lo que está sonando y lo convierte en una nube de granos amarrada al tempo de tu proyecto y afinada a tu tonalidad, con ping-pong, eco sincronizado y glitch.',
         en: 'An effect that takes what is playing and turns it into a cloud of grains locked to your project tempo and tuned to your key, with ping-pong, synced echo and glitch.',
