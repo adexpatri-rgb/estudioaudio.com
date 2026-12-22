@@ -81,7 +81,7 @@ export const CONTENIDO = {
         [{ es: 'Windows', en: 'Windows' }, { es: 'VST3 · Windows 10+ · 64 bits', en: 'VST3 · Windows 10+ · 64-bit' }],
       ],
       formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
-      price: '$10 USD',
+      price: '$15 USD',
       soon: true,          // false = a la venta (cuando Polar apruebe la cuenta)
       href: '',            // Checkout Link de Polar
       cta: { es: 'Comprar', en: 'Buy' },
