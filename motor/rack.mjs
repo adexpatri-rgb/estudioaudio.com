@@ -243,13 +243,14 @@ function abrirVideo(V, Y) {
 }
 
 // ------------------------------------------------------------------ ficha de TexGen en la tienda
-export function heroTexGen(jsx, jsxs, Fragmento, P, Y) {
+export function heroTexGen(jsx, jsxs, Fragmento, P, Y, comprar) {
   return jsxs(Fragmento, {
     children: [
       jsxs('div', {
         className: 'hero',
         children: [
           jsx('div', { className: 'tg-logo', children: 'texgen' }),
+          comprar, // el botón de comprar va hasta arriba, antes de "Ver en acción"
           P.video && jsx('button', { type: 'button', className: 'tg-probar', onClick: () => abrirVideo(P.video, Y), children: Y(P.video.boton) }),
           jsx('img', { src: P.gui, alt: `${P.name} opal`, loading: 'lazy' }),
           P.gui2 && jsx('img', { src: P.gui2, alt: `${P.name} ice`, loading: 'lazy' }),
@@ -298,6 +299,6 @@ export const cssTexGen = `
 .est-card.texgen .feat li:before{background:#FF2A1F}
 .est-card.texgen .specs dt{color:#4AEDD9;opacity:1}
 .est-card.texgen .meta{border-top:1px solid #2a2a2a}
-.est-card.texgen .buy{background:#EDEAE3;color:#0a0a0a}
+.est-card.texgen .buy{background:#EDEAE3;color:#0a0a0a;padding:15px 16px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
 .est-card.texgen .buy.soon{background:transparent;color:#EDEAE3;border:1px solid #4a4a4a}
 `;
