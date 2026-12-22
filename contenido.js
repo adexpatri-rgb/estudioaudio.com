@@ -85,7 +85,6 @@ export const CONTENIDO = {
       cta: { es: 'Comprar', en: 'Buy' },
       finish: 'texgen',
       gui: './assets/texgen.jpg',
-      gui2: './assets/texgen-ice.jpg',
       video: {             // botón de la ficha: abre el video en un pop-up
         src: './assets/texgen-video.mp4', poster: './assets/texgen-video.jpg',
         boton: { es: 'Ver en acción', en: 'See it in action' },
