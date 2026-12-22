@@ -5,8 +5,8 @@
 // ============================================================
 
 export const CONTENIDO = {
-  marca: 'andresmtvde',                              // nombre que sale arriba y en la pantalla del estudio
-  enlaceMarca: 'https://www.andresmtvde.com',        // a dónde lleva "← marca"
+  marca: '',          // nombre opcional que sale arriba, en la portada y en la pantalla (vacío = no se muestra)
+  enlaceMarca: '',    // a dónde lleva "← marca"
 
   archivos: {
     glb: './assets/estudio.glb',                     // modelo 3D del cuarto
