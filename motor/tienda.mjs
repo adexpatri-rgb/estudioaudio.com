@@ -44,6 +44,8 @@ export async function comprar(url, idioma) {
       pago.close();
       import('./mis-plugins.mjs').then((m) => m.abrirCuenta(idioma, { gracias: true }));
     });
+    await new Promise((r) => setTimeout(r, 450)); // Polar avisa un poco antes de terminar de pintarse de oscuro
+    if (cancelado) return pago.close();
     pago.iframe.classList.add('listo'); quitar();
   } catch { if (!cancelado) location.href = url; } // si algo lo bloquea, el pago se abre en la página de Polar
 }

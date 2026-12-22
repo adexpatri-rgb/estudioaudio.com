@@ -7,4 +7,4 @@ Estudio 3D interactivo: beats y plugins.
 - El rack de la izquierda y la ficha de TexGen están en `motor/rack.mjs` (se puede editar).
 - El resto de `motor/` es código compilado del estudio (React + three.js). No se edita a mano.
 - Para verlo en tu compu: `python3 -m http.server 8137` dentro de la carpeta y abre http://localhost:8137
-- Al subir a `main`, en ~1 minuto está en línea. No borres el archivo `CNAME`.
+- Para publicar: `./publicar.sh "qué cambió"` (sube a `main` y hace que nadie vea archivos viejos). En ~1 minuto está en línea. No borres el archivo `CNAME`.

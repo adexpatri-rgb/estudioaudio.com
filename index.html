@@ -14,7 +14,19 @@
 </head>
 <body>
 <div id="raiz"></div>
-<script type="module" src="./app.js"></script>
-<script type="module" src="./motor/hacker.mjs"></script>
+<!-- La versión hace que cada visita cargue lo último y no lo que guardó el navegador. La cambia ./publicar.sh -->
+<script type="importmap">
+{ "imports": {
+  "./app.js": "./app.js?v=261222125337",
+  "./contenido.js": "./contenido.js?v=261222125337",
+  "./motor/estudio.mjs": "./motor/estudio.mjs?v=261222125337",
+  "./motor/rack.mjs": "./motor/rack.mjs?v=261222125337",
+  "./motor/mis-plugins.mjs": "./motor/mis-plugins.mjs?v=261222125337",
+  "./motor/tienda.mjs": "./motor/tienda.mjs?v=261222125337",
+  "./motor/hacker.mjs": "./motor/hacker.mjs?v=261222125337",
+  "./motor/relleno.mjs": "./motor/relleno.mjs?v=261222125337"
+} }
+</script>
+<script type="module">import './app.js'; import './motor/hacker.mjs';</script>
 </body>
 </html>
