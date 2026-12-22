@@ -82,8 +82,8 @@ export const CONTENIDO = {
       ],
       formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
       price: '$15 USD',
-      soon: true,          // false = a la venta (cuando Polar apruebe la cuenta)
-      href: '',            // Checkout Link de Polar
+      soon: false,
+      href: 'https://buy.polar.sh/polar_cl_n8SzQplEMTzOYyaxiYlqFAzisDvlQiXkj0wLQ2DaQO0', // Checkout Link de Polar
       cta: { es: 'Comprar', en: 'Buy' },
       finish: 'texgen',
       gui: './assets/texgen.jpg',
