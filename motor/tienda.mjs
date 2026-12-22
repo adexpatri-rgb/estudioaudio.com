@@ -46,6 +46,8 @@ export async function comprar(url, idioma) {
     });
     await new Promise((r) => setTimeout(r, 450)); // Polar avisa un poco antes de terminar de pintarse de oscuro
     if (cancelado) return pago.close();
+    // Polar pega su tarjeta arriba y no dice cuánto mide: con Apple Pay ~827 px, con el formulario de tarjeta ~1025.
+    pago.iframe.style.setProperty('--alto', window.ApplePaySession?.canMakePayments?.() ? '827px' : '1025px');
     pago.iframe.classList.add('listo'); quitar();
   } catch { if (!cancelado) location.href = url; } // si algo lo bloquea, el pago se abre en la página de Polar
 }
@@ -61,7 +63,8 @@ export function enlacesLegales(idioma, conDias = false) {
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 body>iframe[src*="polar.sh/"]{opacity:0;pointer-events:none;transition:opacity .4s}
-body>iframe[src*="polar.sh/"].listo{opacity:1;pointer-events:auto}
+body>iframe[src*="polar.sh/"].listo{--arriba:max(0px,calc((100dvh - var(--alto))/2 - 24px));top:var(--arriba)!important;height:calc(100dvh - var(--arriba))!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);opacity:1;pointer-events:auto}
+body:has(>iframe.listo) .est{pointer-events:none}
 body>div:has(>.polar-loader-spinner){display:none}
 .pago-espera{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);color:#EDEAE3;font:12px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .3s}
 .pago-espera.on{opacity:1}
