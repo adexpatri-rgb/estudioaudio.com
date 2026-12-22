@@ -30,36 +30,6 @@ export const CONTENIDO = {
 
   plugins: [
     {
-      name: 'SUPER EVIL DUCK',
-      type: { es: 'Ducking con ritmo · estéreo · reverb', en: 'Rhythmic ducking · stereo · reverb' },
-      tagline: { es: 'El pump que tú dibujas.', en: 'The pump you draw.' },
-      version: 'v1.0',
-      desc: {
-        es: 'Ducking sincronizado al tempo con una curva que tú dibujas, paneo y anchura que se mueven por paso, y una reverb antes del duck para que las colas también bombeen a tiempo.',
-        en: 'Tempo-synced ducking with a curve you draw, pan and width that move on every step, and a reverb before the duck so its tails pump in time too.',
-      },
-      features: [
-        { es: 'Patrones de 1 a 16 pasos, de 1/16 a 1 compás, con swing', en: 'Patterns of 1 to 16 steps, from 1/16 to 1 bar, with swing' },
-        { es: 'Velocidad por paso: rectos (1/2 a 1/32) o tresillos', en: 'Speed per step: straight (1/2 to 1/32) or triplets' },
-        { es: 'Curva del duck dibujable: Pump, Hard, Smooth, Chop, Reverse, Bounce', en: 'Drawable duck curve: Pump, Hard, Smooth, Chop, Reverse, Bounce' },
-        { es: 'Black Hole: reverb antes del duck, sus colas también bombean', en: 'Black Hole: a reverb before the duck, so its tails pump too' },
-        { es: 'Pan y anchura por paso, con glide', en: 'Pan and width per step, with glide' },
-      ],
-      specs: [
-        [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
-        [{ es: 'Windows', en: 'Windows' }, { es: 'VST3 · Windows 10+ · 64 bits', en: 'VST3 · Windows 10+ · 64-bit' }],
-        [{ es: 'Entrega', en: 'Delivery' }, { es: 'Descarga digital inmediata · instrucciones en español e inglés', en: 'Instant digital download · instructions in English and Spanish' }],
-      ],
-      formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
-      price: '$349 MXN',
-      soon: true,          // true = "Próximamente"; false = muestra el botón de compra
-      href: '',            // link de compra (Checkout Link de Polar) cuando soon sea false
-      cta: { es: 'Comprar', en: 'Buy' },
-      finish: 'duck',      // estilo del equipo en el rack 3D
-      led: '#3dff7a',
-      units: 3,
-    },
-    {
       name: 'TEXGEN',
       type: { es: 'Textura granular en tiempo real · ping-pong · echo · glitch', en: 'Real-time granular texture · ping-pong · echo · glitch' },
       tagline: { es: 'Convierte tu audio en textura.', en: 'Turn your audio into texture.' },
@@ -94,6 +64,36 @@ export const CONTENIDO = {
         cerrar: { es: 'Cerrar', en: 'Close' },
       },
       led: '#FF2A1F',
+      units: 3,
+    },
+    {
+      name: 'SUPER EVIL DUCK',
+      type: { es: 'Ducking con ritmo · estéreo · reverb', en: 'Rhythmic ducking · stereo · reverb' },
+      tagline: { es: 'El pump que tú dibujas.', en: 'The pump you draw.' },
+      version: 'v1.0',
+      desc: {
+        es: 'Ducking sincronizado al tempo con una curva que tú dibujas, paneo y anchura que se mueven por paso, y una reverb antes del duck para que las colas también bombeen a tiempo.',
+        en: 'Tempo-synced ducking with a curve you draw, pan and width that move on every step, and a reverb before the duck so its tails pump in time too.',
+      },
+      features: [
+        { es: 'Patrones de 1 a 16 pasos, de 1/16 a 1 compás, con swing', en: 'Patterns of 1 to 16 steps, from 1/16 to 1 bar, with swing' },
+        { es: 'Velocidad por paso: rectos (1/2 a 1/32) o tresillos', en: 'Speed per step: straight (1/2 to 1/32) or triplets' },
+        { es: 'Curva del duck dibujable: Pump, Hard, Smooth, Chop, Reverse, Bounce', en: 'Drawable duck curve: Pump, Hard, Smooth, Chop, Reverse, Bounce' },
+        { es: 'Black Hole: reverb antes del duck, sus colas también bombean', en: 'Black Hole: a reverb before the duck, so its tails pump too' },
+        { es: 'Pan y anchura por paso, con glide', en: 'Pan and width per step, with glide' },
+      ],
+      specs: [
+        [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
+        [{ es: 'Windows', en: 'Windows' }, { es: 'VST3 · Windows 10+ · 64 bits', en: 'VST3 · Windows 10+ · 64-bit' }],
+        [{ es: 'Entrega', en: 'Delivery' }, { es: 'Descarga digital inmediata · instrucciones en español e inglés', en: 'Instant digital download · instructions in English and Spanish' }],
+      ],
+      formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
+      price: '$349 MXN',
+      soon: true,          // true = "Próximamente"; false = muestra el botón de compra
+      href: '',            // link de compra (Checkout Link de Polar) cuando soon sea false
+      cta: { es: 'Comprar', en: 'Buy' },
+      finish: 'duck',      // estilo del equipo en el rack 3D
+      led: '#3dff7a',
       units: 3,
     },
   ],
