@@ -262,6 +262,16 @@ export function heroTexGen(jsx, jsxs, Fragmento, P, Y) {
 }
 
 export const cssTexGen = `
+/* acomodo de la pantalla: logo arriba al centro; reproductor y menú juntos abajo al centro */
+.est-title{position:absolute;left:50%;transform:translateX(-50%)}
+@media (min-width:701px){
+ .est-player{left:auto;right:calc(50% + 16px)}
+ .est-views{right:auto;left:calc(50% + 16px);bottom:24px}
+}
+@media (max-width:700px){
+ .est-title svg{height:13px}
+ .est-player{left:14px;right:14px;justify-content:center}
+}
 .tg-pop{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;background:rgba(0,0,0,.9);animation:tg-pop .25s}
 @keyframes tg-pop{from{opacity:0}}
 .tg-pop video{display:block;width:min(1280px,100%,calc((100svh - 100px)*16/9));aspect-ratio:16/9;background:#0a0a0b;outline:1px solid #2a2a2d}
