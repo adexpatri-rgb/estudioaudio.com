@@ -53,7 +53,7 @@ export const CONTENIDO = {
       formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
       price: '$349 MXN',
       soon: true,          // true = "Próximamente"; false = muestra el botón de compra
-      href: '',            // link de compra (Lemon Squeezy) cuando soon sea false
+      href: '',            // link de compra (Checkout Link de Polar) cuando soon sea false
       cta: { es: 'Comprar', en: 'Buy' },
       finish: 'duck',      // estilo del equipo en el rack 3D
       led: '#3dff7a',
@@ -63,7 +63,7 @@ export const CONTENIDO = {
       name: 'TEXGEN',
       type: { es: 'Textura granular en tiempo real · ping-pong · echo · glitch', en: 'Real-time granular texture · ping-pong · echo · glitch' },
       tagline: { es: 'Convierte tu audio en textura.', en: 'Turn your audio into texture.' },
-      version: 'v2.5',
+      version: 'v2.7',
       desc: {
         es: 'Un efecto que toma lo que está sonando y lo convierte en una nube de granos amarrada al tempo de tu proyecto y afinada a tu tonalidad, con ping-pong, eco sincronizado y glitch.',
         en: 'An effect that takes what is playing and turns it into a cloud of grains locked to your project tempo and tuned to your key, with ping-pong, synced echo and glitch.',
@@ -81,9 +81,9 @@ export const CONTENIDO = {
         [{ es: 'Windows', en: 'Windows' }, { es: 'VST3 · Windows 10+ · 64 bits', en: 'VST3 · Windows 10+ · 64-bit' }],
       ],
       formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
-      price: '',           // ponle precio cuando soon sea false
-      soon: true,
-      href: '',
+      price: '$10 USD',
+      soon: true,          // false = a la venta (cuando Polar apruebe la cuenta)
+      href: '',            // Checkout Link de Polar
       cta: { es: 'Comprar', en: 'Buy' },
       finish: 'texgen',
       gui: './assets/texgen.jpg',

@@ -1,6 +1,7 @@
 // "Mis plugins": la cuenta del cliente dentro del estudio. Entra con su correo y un código (sin contraseña) y ve
 // sus claves, sus descargas y sus computadoras. Se abre con el botón de arriba a la izquierda o con #mis-plugins.
 import { CONTENIDO } from '../contenido.js';
+import { enlacesLegales } from './tienda.mjs';
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 export const cuentaVisible = () => !!CONTENIDO.cuenta?.activa || LOCAL;
@@ -10,6 +11,7 @@ const TEXTOS = {
     titulo: 'Mis plugins', cerrar: 'Cerrar', salir: 'Salir',
     intro: 'Escribe el correo con el que compraste. Te mandamos un código para entrar, sin contraseñas.',
     correo: 'Correo', enviar: 'Enviar código', enviando: 'Enviando…',
+    gracias: '¡Gracias por tu compra! Escribe el correo con el que pagaste y te mandamos un código para ver tu clave y tu descarga.',
     revisa: 'Te mandamos un código de 6 números a', codigo: 'Código', entrar: 'Entrar', entrando: 'Entrando…',
     otro: 'Usar otro correo', reenviar: 'Mandar otro código', reenviado: 'Listo, te mandamos otro',
     malCorreo: 'Revisa el correo, parece incompleto', malCodigo: 'Ese código no es correcto o ya venció',
@@ -25,6 +27,7 @@ const TEXTOS = {
     titulo: 'My plugins', cerrar: 'Close', salir: 'Sign out',
     intro: 'Enter the email you bought with. We will send you a code to sign in, no passwords.',
     correo: 'Email', enviar: 'Send code', enviando: 'Sending…',
+    gracias: 'Thank you for your purchase! Enter the email you paid with and we will send you a code to see your key and your download.',
     revisa: 'We sent a 6-digit code to', codigo: 'Code', entrar: 'Sign in', entrando: 'Signing in…',
     otro: 'Use another email', reenviar: 'Send another code', reenviado: 'Done, we sent another one',
     malCorreo: 'Check the email, it looks incomplete', malCodigo: 'That code is wrong or has expired',
@@ -102,13 +105,13 @@ const idiomaActual = () => {
 
 let sesion = ''; // correo con el que entró; mientras la página siga abierta
 
-export function abrirCuenta(idioma = idiomaActual()) {
+export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
   if (document.querySelector('.mp')) return;
   const T = TEXTOS[idioma], Y = (t) => (typeof t === 'string' ? t : t?.[idioma] ?? '');
   const cuerpo = h('div', { class: 'mp-cuerpo' });
   const dlg = h('dialog', { class: 'mp', 'aria-label': T.titulo, onclick: (e) => { if (e.target === dlg) dlg.close(); } },
     h('button', { type: 'button', class: 'mp-x', onclick: () => dlg.close() }, `${T.cerrar} ✕`), cuerpo,
-    datos.ejemplo && h('p', { class: 'mp-ejemplo' }, T.ejemplo));
+    datos.ejemplo && h('p', { class: 'mp-ejemplo' }, T.ejemplo), h('p', { class: 'mp-legal', innerHTML: enlacesLegales(idioma) }));
   dlg.onkeydown = (e) => e.stopPropagation(); // que el estudio no reaccione a lo que se escribe
   dlg.onclose = () => {
     dlg.remove();
@@ -221,7 +224,7 @@ export function abrirCuenta(idioma = idiomaActual()) {
 
   document.body.append(dlg);
   dlg.showModal();
-  if (sesion) biblioteca(); else pantallaCorreo();
+  if (sesion && !gracias) biblioteca(); else pantallaCorreo(gracias ? T.gracias : T.intro);
 }
 
 const TINTA = '#111111', PAPEL = '#EDEAE3';
@@ -254,6 +257,7 @@ document.head.append(h('style', {}, `
 .mp-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
 .mp-links button,.mp li button,.mp-clave button{padding:5px 0!important;text-decoration:underline!important;text-underline-offset:3px}
 .mp-ejemplo{margin:22px 0 0;padding-top:12px;border-top:1px dashed ${TINTA};opacity:.6;letter-spacing:0!important}
+.mp-legal{margin:22px 0 0;font:11px 'IBM Plex Mono',monospace;opacity:.6}.mp-legal a{color:inherit;text-underline-offset:3px}
 .mp-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
 .mp-cab .mp-links{align-items:baseline}.mp-cab span{overflow-wrap:anywhere;opacity:.65}
 .mp-nada{display:flex;flex-direction:column;gap:12px;max-width:380px;padding:12px 0}
@@ -281,6 +285,6 @@ document.head.append(h('style', {}, `
 @media (prefers-reduced-motion:reduce){.mp[open]{animation:none}}
 `));
 
-const porEnlace = () => { if (location.hash === '#mis-plugins') abrirCuenta(); };
+const porEnlace = () => { if (location.hash === '#mis-plugins') abrirCuenta(undefined, { gracias: new URLSearchParams(location.search).has('gracias') }); };
 addEventListener('hashchange', porEnlace);
 porEnlace();
