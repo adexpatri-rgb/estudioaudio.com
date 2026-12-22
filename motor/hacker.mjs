@@ -1,5 +1,5 @@
 // Truco escondido: dentro de la computadora, ↑ ↑ ↓ ← → ← → A B (también vale el clásico ↑ ↑ ↓ ↓ ← → ← → B A).
-// Suena un "level up", la pantalla se daña, se pone verde, se apaga y prende en azul con un código de descuento.
+// Suena un "level up" y el monitor de adentro (no la página) se daña, se pone verde, se apaga y prende en azul con un código de descuento.
 // El descuento vive en Polar (Catalog → Discounts): si se cambia allá, hay que cambiar CODIGO aquí.
 const CODIGO = 'estudiohacker', TITULO = 'congrats, u hacked us', OFERTA = '10% off:';
 const TRUCOS = ['ArrowUp ArrowUp ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight a b', 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'];
@@ -50,92 +50,93 @@ function sonar(quieto) {
   };
 }
 
+let h = null; // el truco que está corriendo
+const alzar = (n) => Math.floor(Math.random() * n);
+const aviso = Object.assign(document.createElement('p'), { className: 'hk-voz' }); // lo mismo, para lectores de pantalla
+aviso.setAttribute('role', 'status'); document.body.append(aviso);
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.hk-voz{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}' }));
+
 export function hackear() {
-  if (document.querySelector('.hk')) return;
-  const idioma = document.querySelector('.est')?.lang === 'es' ? 'es' : 'en', L = T[idioma];
+  if (h) return;
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; // sin parpadeos para quien pidió menos movimiento
-  const dlg = document.createElement('dialog');
-  dlg.className = 'hk'; dlg.setAttribute('aria-label', TITULO);
-  dlg.innerHTML = `<canvas></canvas><div class="hk-azul"><p class="hk-t" aria-label="${TITULO}"></p>
-    <div class="hk-o"><p>${OFERTA} <code>${CODIGO}</code></p><p class="hk-b"><button type="button">${L.copiar}</button><button type="button">${L.salir}</button></p></div></div>`;
-  const lienzo = dlg.querySelector('canvas'), g = lienzo.getContext('2d'), azul = dlg.querySelector('.hk-azul'), titulo = dlg.querySelector('.hk-t');
-  const [copiar, salir] = dlg.querySelectorAll('button');
-  copiar.onclick = async () => {
-    try { await navigator.clipboard.writeText(CODIGO); copiar.textContent = L.copiado; setTimeout(() => { copiar.textContent = L.copiar; }, 1800); }
-    catch { getSelection().selectAllChildren(dlg.querySelector('code')); }
-  };
-  salir.onclick = () => dlg.close();
-  document.body.append(dlg); dlg.showModal();
+  h = { quieto, inicio: performance.now(), regresar: sonar(quieto), foto: null, cuadro: -1, copiado: 0, dano: null };
+  aviso.textContent = `${TITULO}. ${OFERTA} ${CODIGO}`;
+  const este = h; // ya con el código en pantalla, regresa el beat
+  setTimeout(() => { if (h === este) { este.regresar(); este.regresar = () => {}; } }, quieto ? 1500 : 5600);
+}
+function salir() { h?.regresar(); h = null; aviso.textContent = ''; }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && h) salir(); });
 
-  const W = lienzo.width = Math.min(1600, innerWidth), H = lienzo.height = Math.round(W * innerHeight / innerWidth);
-  const foto = document.createElement('canvas'); foto.width = W; foto.height = H;
-  const f = foto.getContext('2d');
-  const regresar = sonar(quieto);
-  let raf = 0, inicio = 0, cuadro = -1, letras = -1;
-  dlg.onclose = () => { cancelAnimationFrame(raf); regresar(); dlg.remove(); };
+// El estudio dibuja el monitor en un lienzo de 1280 × 746; esto pinta encima mientras dure el truco.
+const W = 1280, H = 746;
+const letra = (g, t, px, peso = 500) => { g.font = `${peso} ${px}px 'IBM Plex Mono', monospace`; return g.measureText(t).width; };
+const lineas = (g) => { g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2); };
 
-  const alzar = (n) => Math.floor(Math.random() * n);
-  function danar(k) { // k: 0 → 1, qué tan dañada está
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(foto, 0, 0);
-    for (let i = 0; i < 6 + k * 34; i++) { // rebanadas corridas
-      const y = alzar(H), h = 3 + alzar(H * (0.02 + k * 0.07)), dx = (Math.random() - 0.5) * W * (0.04 + k * 0.4);
-      g.drawImage(foto, 0, y, W, h, dx, y, W, h);
-    }
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + k * 0.25; // colores separados
-    g.drawImage(foto, 6 + k * 26, 0); g.globalAlpha = 1;
-    g.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < k * 60; i++) { // bloques y letras sueltas
-      g.fillStyle = Math.random() < 0.8 ? VERDE : ['#ff2e9a', '#000', '#edeae3'][alzar(3)];
-      if (i % 3) g.fillRect(alzar(W / 16) * 16, alzar(H / 10) * 10, 16 * (1 + alzar(9)), 10);
-      else { g.font = "700 18px 'IBM Plex Mono',monospace"; g.fillText(Math.random().toString(16).slice(2, 12), alzar(W), alzar(H)); }
-    }
-    g.globalCompositeOperation = 'multiply'; g.globalAlpha = k; g.fillStyle = VERDE; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = k * k * 0.75; g.fillRect(0, 0, W, H);
-    g.globalAlpha = 0.18; g.fillStyle = '#000'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5);
-    g.globalAlpha = 1;
+function danar(g, foto, k) { // k: 0 → 1, qué tan dañada está
+  const e = foto.width / W;
+  g.drawImage(foto, 0, 0, W, H);
+  for (let i = 0; i < 6 + k * 30; i++) { // rebanadas corridas
+    const y = alzar(H - 90), a = 6 + alzar(20 + k * 60), dx = (Math.random() - 0.5) * W * (0.05 + k * 0.45);
+    g.drawImage(foto, 0, y * e, foto.width, a * e, dx, y, W, a);
   }
-
-  function paso(ahora) {
-    if (!inicio) { // este cuadro va justo después del que pinta el estudio, por eso todavía se puede copiar su imagen
-      inicio = ahora; f.fillStyle = '#000'; f.fillRect(0, 0, W, H);
-      try { const e = document.querySelector('.est canvas'); if (e) f.drawImage(e, 0, 0, W, H); } catch {}
-    }
-    const t = (ahora - inicio) / 1000 + (quieto ? LISTO : 0);
-    if (t < DANO) { const n = Math.floor(t * 14); if (n !== cuadro) { cuadro = n; danar(Math.min(1, t / DANO)); } }
-    else if (t < SOLIDO) { g.fillStyle = VERDE; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5); }
-    else if (t < PRENDE) { // como tele vieja: se hace línea, luego punto
-      const p = Math.min(1, (t - SOLIDO) / (APAGADO - SOLIDO)), alto = Math.max(3, H * (1 - Math.min(1, p * 1.8)) ** 3), ancho = p < 0.55 ? W : W * (1 - (p - 0.55) / 0.45) ** 2;
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      if (p < 1) { g.fillStyle = p < 0.4 ? VERDE : '#eafff1'; g.fillRect((W - ancho) / 2, (H - alto) / 2, ancho, alto); }
-    } else {
-      azul.classList.add('on');
-      const n = Math.min(TITULO.length, Math.max(0, Math.floor((t - LISTO) * 22)));
-      if (n !== letras) { letras = n; titulo.textContent = TITULO.slice(0, quieto ? undefined : n); }
-      if (n >= TITULO.length || quieto) { azul.classList.add('listo'); copiar.focus({ preventScroll: true }); return; }
-    }
-    raf = requestAnimationFrame(paso);
+  for (let i = 0; i < k * 60; i++) { // bloques y letras sueltas
+    g.fillStyle = Math.random() < 0.75 ? VERDE : ['#ff2e9a', '#000', '#0a1cff'][alzar(3)];
+    if (i % 3) g.fillRect(alzar(W / 20) * 20, alzar(H / 14) * 14, 20 * (1 + alzar(9)), 14);
+    else { letra(g, '', 26, 700); g.fillStyle = '#000'; g.fillText(Math.random().toString(16).slice(2, 12), alzar(W), alzar(H)); }
   }
-  raf = requestAnimationFrame(paso);
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = Math.min(1, k * 1.3); g.fillStyle = VERDE; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = k ** 3 * 0.8; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  lineas(g);
 }
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: `
-.hk{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000;color:#fff;cursor:none}
-.hk::backdrop{background:#000}
-.hk:has(.listo){cursor:auto}
-.hk canvas{position:absolute;inset:0;width:100%;height:100%}
-.hk-azul{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,44px);padding:clamp(22px,8vw,140px);visibility:hidden;background:${AZUL};font-family:'IBM Plex Mono',monospace}
-.hk-azul.on{visibility:visible;animation:hkon .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes hkon{from{clip-path:inset(49.8% 0);filter:brightness(3)}to{clip-path:inset(0);filter:none}}
-.hk-azul:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)}
-.hk p{margin:0}
-.hk-t{min-height:1.1em;font-size:clamp(34px,6.6vw,104px);font-weight:700;line-height:1.05;letter-spacing:-.05em}
-.hk-t:after{content:'█';margin-left:.08em;animation:hkcur 1.1s steps(1) infinite}
-@keyframes hkcur{50%{opacity:0}}
-.hk-o{visibility:hidden;font-size:clamp(17px,2.1vw,32px)}
-.listo .hk-o{visibility:visible}
-.hk code{font:inherit;font-weight:700;padding:.12em .4em;background:#fff;color:${AZUL};user-select:all}
-.hk-b{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:clamp(24px,4vh,40px)!important}
-.hk button{font:500 15px 'IBM Plex Mono',monospace;color:#fff;background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
-.hk button:hover{background:#fff;color:${AZUL}}.hk :focus-visible{outline:2px solid #fff;outline-offset:5px}
-@media (prefers-reduced-motion:reduce){.hk-azul.on,.hk-t:after{animation:none}}
-` }));
+function azul(g, t) {
+  const L = T[document.querySelector('.est')?.lang === 'es' ? 'es' : 'en'], abre = h.quieto ? 1 : Math.min(1, (t - PRENDE) / (LISTO - PRENDE)), alto = H * abre ** 0.6;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = AZUL; g.fillRect(0, (H - alto) / 2, W, alto);
+  if (abre < 1) return;
+  const n = h.quieto ? TITULO.length : Math.min(TITULO.length, Math.floor((t - LISTO) * 22)), x = 80;
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#fff';
+  const px = 84, ancho = letra(g, TITULO.slice(0, n), px, 700);
+  g.fillText(TITULO.slice(0, n), x, 320);
+  if (h.quieto || Math.floor(t * 1.8) % 2 === 0) g.fillRect(x + ancho + 6, 320 - px * 0.72, 40, px * 0.86);
+  if (n === TITULO.length) {
+    const a = letra(g, `${OFERTA} `, 46); g.fillText(OFERTA, x, 430);
+    const b = letra(g, CODIGO, 46, 700); g.fillRect(x + a, 382, b + 36, 66); g.fillStyle = AZUL; g.fillText(CODIGO, x + a + 18, 430);
+    g.fillStyle = '#fff'; letra(g, '', 26); g.fillText(performance.now() < h.copiado ? L.copiado : L.copiar, x, 540);
+    const s = letra(g, L.salir, 26); g.fillText(L.salir, W - x - s, 540);
+    h.listo = true;
+  }
+  lineas(g);
+}
+
+globalThis.__hack = {
+  pintar(g, lienzo) {
+    if (!h) return;
+    if (!enCompu()) return salir(); // se fue a otra parte del estudio
+    if (!h.foto) { h.foto = document.createElement('canvas'); h.foto.width = lienzo.width; h.foto.height = lienzo.height; h.foto.getContext('2d').drawImage(lienzo, 0, 0); }
+    const t = h.quieto ? LISTO : (performance.now() - h.inicio) / 1000;
+    g.save();
+    if (t < DANO) { // cambia 12 veces por segundo; entre un cambio y otro repite el mismo dibujo
+      const n = Math.floor(t * 12);
+      if (n !== h.cuadro || !h.dano) {
+        h.cuadro = n; danar(g, h.foto, t / DANO);
+        h.dano ||= Object.assign(document.createElement('canvas'), { width: lienzo.width, height: lienzo.height });
+        h.dano.getContext('2d').drawImage(lienzo, 0, 0);
+      } else g.drawImage(h.dano, 0, 0, W, H);
+    } else if (t < SOLIDO) { g.fillStyle = VERDE; g.fillRect(0, 0, W, H); lineas(g); }
+    else if (t < PRENDE) { // como tele vieja: se hace línea, luego punto
+      const p = Math.min(1, (t - SOLIDO) / (APAGADO - SOLIDO)), alto = Math.max(5, H * (1 - Math.min(1, p * 1.8)) ** 3), ancho = p < 0.55 ? W : W * (1 - (p - 0.55) / 0.45) ** 2;
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      if (p < 1) { g.fillStyle = p < 0.4 ? VERDE : '#eafff1'; g.fillRect((W - ancho) / 2, (H - alto) / 2, ancho, alto); }
+    } else azul(g, t);
+    g.restore();
+  },
+  // Un clic en el monitor: abajo a la derecha sale; en cualquier otro lado copia el código.
+  clic(x, y) {
+    if (!h) return false;
+    if (h.listo && x > 940 && y > 490) salir();
+    else if (h.listo) navigator.clipboard?.writeText(CODIGO).then(() => { if (h) h.copiado = performance.now() + 1800; }).catch(() => {});
+    return true;
+  },
+  texto: () => h && (h.listo ? CODIGO : '...'),
+};
