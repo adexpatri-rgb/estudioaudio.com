@@ -16,7 +16,7 @@ const TEXTOS = {
     otro: 'Usar otro correo', reenviar: 'Mandar otro código', reenviado: 'Listo, te mandamos otro',
     malCorreo: 'Revisa el correo, parece incompleto', malCodigo: 'Ese código no es correcto o ya venció',
     falla: 'No pudimos conectar. Revisa tu internet e intenta otra vez', muchos: 'Demasiados intentos. Espera 10 minutos y vuelve a probar',
-    reintentar: 'Intentar otra vez', vencio: 'Tu sesión terminó. Pide otro código para entrar', sinArchivo: 'El instalador estará aquí muy pronto',
+    reintentar: 'Intentar otra vez', cargando: 'Cargando tus plugins…', vencio: 'Tu sesión terminó. Pide otro código para entrar', sinArchivo: 'El instalador estará aquí muy pronto',
     version: 'Versión', descargar: 'Descargar para', tambien: 'También para', clave: 'Tu clave', copiar: 'Copiar', copiada: 'Copiada',
     compus: 'Computadoras', de: 'de', liberar: 'Liberar', seguro: '¿Liberar este lugar?', si: 'Sí', no: 'No', desde: 'desde',
     pasos: ['Descarga e instala', 'Ábrelo en tu DAW', 'Pega tu clave y listo'],
@@ -34,7 +34,7 @@ const TEXTOS = {
     otro: 'Use another email', reenviar: 'Send another code', reenviado: 'Done, we sent another one',
     malCorreo: 'Check the email, it looks incomplete', malCodigo: 'That code is wrong or has expired',
     falla: 'We could not connect. Check your internet and try again',
-    muchos: 'Too many attempts. Wait 10 minutes and try again', reintentar: 'Try again',
+    muchos: 'Too many attempts. Wait 10 minutes and try again', reintentar: 'Try again', cargando: 'Loading your plugins…',
     vencio: 'Your session ended. Ask for a new code to sign in', sinArchivo: 'The installer will be here very soon',
     version: 'Version', descargar: 'Download for', tambien: 'Also for', clave: 'Your key', copiar: 'Copy', copiada: 'Copied',
     compus: 'Computers', de: 'of', liberar: 'Free up', seguro: 'Free up this spot?', si: 'Yes', no: 'No', desde: 'since',
@@ -108,9 +108,15 @@ const idiomaActual = () => {
 };
 
 let sesion = ''; // correo con el que entró; mientras la página siga abierta
+let ultima = null; // sus compras, para que al volver a abrir salgan de inmediato
+const huella = (lista) => JSON.stringify(lista, (k, v) => (k === 'url' ? undefined : v)); // los enlaces de descarga cambian siempre
+const fotoDe = (compra) => CONTENIDO.plugins.find((p) => p.name === compra.plugin)?.gui || CONTENIDO.archivos.gui;
+const fotosListas = (lista) => Promise.race([espera(900), Promise.all(lista.map((c) => Object.assign(new Image(), { src: fotoDe(c) }).decode().catch(() => {})))]);
 
 export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
-  if (document.querySelector('.mp')) return;
+  const previo = document.querySelector('.mp');
+  if (previo?.open) return;
+  previo?.remove(); // se cerró hace un instante
   const T = TEXTOS[idioma], Y = (t) => (typeof t === 'string' ? t : t?.[idioma] ?? '');
   const cuerpo = h('div', { class: 'mp-cuerpo' });
   const dlg = h('dialog', { class: 'mp', 'aria-label': T.titulo, onclick: (e) => { if (e.target === dlg) dlg.close(); } },
@@ -162,16 +168,26 @@ export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
       h('button', { type: 'button', onclick: async () => { try { await datos.pedirCodigo(correo, idioma); aviso.textContent = T.reenviado; } catch (e) { aviso.textContent = problemaDe(e); } } }, T.reenviar)),
   });
 
-  const salir = () => { sesion = ''; datos.salir?.(); };
+  const salir = () => { sesion = ''; ultima = null; datos.salir?.(); };
 
-  async function biblioteca() {
+  async function biblioteca(detras = false) { // detras: ya se ve la lista; solo se repinta si algo cambió
+    const de = sesion;
     let lista;
-    try { lista = await datos.compras(sesion); }
+    try { lista = await datos.compras(de); await fotosListas(lista); }
     catch (e) {
+      if (de !== sesion) return;
       if (e.status === 401) { salir(); return pantallaCorreo(T.vencio); }
+      if (detras) return;
       return pintar(h('div', { class: 'mp-nada' }, h('h2', {}, T.titulo), h('p', { class: 'mp-txt', role: 'status' }, problemaDe(e)),
-        h('button', { type: 'button', class: 'mp-boton', onclick: biblioteca }, T.reintentar)));
+        h('button', { type: 'button', class: 'mp-boton', onclick: () => biblioteca() }, T.reintentar)));
     }
+    if (de !== sesion) return; // salió mientras cargaba
+    const igual = ultima && huella(ultima) === huella(lista);
+    ultima = lista;
+    if (!detras || !igual) mostrar(lista);
+  }
+
+  function mostrar(lista) {
     dlg.classList.add('ancho');
     pintar(
       h('header', { class: 'mp-cab' }, h('h2', { tabIndex: -1 }, T.titulo),
@@ -213,7 +229,7 @@ export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
     };
 
     return h('article', { class: `mp-plugin ${P.finish || ''}` },
-      h('img', { src: P.gui || CONTENIDO.archivos.gui, alt: '', loading: 'lazy' }),
+      h('img', { src: fotoDe(compra), alt: '' }),
       h('div', { class: 'mp-info' },
         h('div', { class: 'mp-nombre' }, h('h3', {}, P.finish === 'texgen' ? 'texgen' : P.name), v && h('small', {}, `${T.version} ${v}`)),
         hay(so) && h('button', { type: 'button', class: 'mp-boton', onclick: bajar(so) }, `${T.descargar} ${so}`),
@@ -228,9 +244,14 @@ export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
           : h('ol', {}, T.pasos.map((p) => h('li', {}, p)))));
   }
 
+  // Se llena antes de abrirse, para que nunca aparezca vacío.
   document.body.append(dlg);
+  const dentro = sesion && !gracias;
+  if (dentro && ultima) mostrar(ultima);
+  else if (dentro) pintar(h('h2', {}, T.titulo), h('p', { class: 'mp-txt', role: 'status' }, T.cargando));
+  else pantallaCorreo(gracias ? T.gracias : T.intro);
   dlg.showModal();
-  if (sesion && !gracias) biblioteca(); else pantallaCorreo(gracias ? T.gracias : T.intro);
+  if (dentro) biblioteca(!!ultima); else dlg.querySelector('#mp-campo').focus();
 }
 
 const TINTA = '#111111', PAPEL = '#EDEAE3';
