@@ -215,6 +215,33 @@ export function crearRack(K, { grupo, U, plugins, cara, unidades, golpes, refs }
   };
 }
 
+// ------------------------------------------------------------------ pop-up con el video
+function abrirVideo(V, Y) {
+  if (document.querySelector('.tg-pop')) return;
+  const foco = document.activeElement, sitio = window.__est?.A, sonaba = !!sitio?.playing;
+  const musica = () => document.querySelector('.est-player .big')?.click();
+  if (sonaba) musica(); // la música del estudio se calla y regresa al cerrar
+  const pop = document.createElement('div'); pop.className = 'tg-pop';
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'TexGen');
+  const x = Object.assign(document.createElement('button'), { type: 'button', textContent: `${Y(V.cerrar)} ✕` });
+  const v = Object.assign(document.createElement('video'), { src: V.src, poster: V.poster, controls: true, loop: true, playsInline: true, tabIndex: 0 });
+  const cerrar = () => {
+    if (!pop.isConnected) return;
+    v.pause(); v.removeAttribute('src'); v.load(); pop.remove();
+    if (sonaba && !sitio.playing) musica();
+    foco?.focus?.({ preventScroll: true });
+  };
+  x.onclick = cerrar;
+  pop.onclick = (e) => { if (e.target === pop) cerrar(); };
+  pop.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') cerrar();
+    if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === x ? v : x).focus(); } // el foco no se sale del pop-up
+  };
+  pop.append(x, v); document.body.append(pop); x.focus({ preventScroll: true });
+  v.play().catch(() => {}); // si el navegador no lo deja arrancar solo, quedan los controles
+}
+
 // ------------------------------------------------------------------ ficha de TexGen en la tienda
 export function heroTexGen(jsx, jsxs, Fragmento, P, Y) {
   return jsxs(Fragmento, {
@@ -223,6 +250,7 @@ export function heroTexGen(jsx, jsxs, Fragmento, P, Y) {
         className: 'hero',
         children: [
           jsx('div', { className: 'tg-logo', children: 'texgen' }),
+          P.video && jsx('button', { type: 'button', className: 'tg-probar', onClick: () => abrirVideo(P.video, Y), children: Y(P.video.boton) }),
           jsx('img', { src: P.gui, alt: `${P.name} opal`, loading: 'lazy' }),
           P.gui2 && jsx('img', { src: P.gui2, alt: `${P.name} ice`, loading: 'lazy' }),
         ],
@@ -234,6 +262,12 @@ export function heroTexGen(jsx, jsxs, Fragmento, P, Y) {
 }
 
 export const cssTexGen = `
+.tg-pop{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;background:rgba(0,0,0,.9);animation:tg-pop .25s}
+@keyframes tg-pop{from{opacity:0}}
+.tg-pop video{display:block;width:min(1280px,100%,calc((100svh - 100px)*16/9));aspect-ratio:16/9;background:#0a0a0b;outline:1px solid #2a2a2d}
+.tg-pop button{all:unset;box-sizing:border-box;cursor:pointer;height:44px;display:flex;align-items:center;justify-content:flex-end;width:min(1280px,100%,calc((100svh - 100px)*16/9));font:500 13px 'IBM Plex Mono',monospace;color:#EDEAE3}
+.tg-pop button:hover{text-decoration:underline;text-underline-offset:4px}
+.tg-pop :focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}
 .est-player{filter:drop-shadow(0 0 6px #000) drop-shadow(0 0 14px #000)}
 .est-shop.texgen{background:#0a0a0a;color:#EDEAE3;border:1px solid #2a2a2a}
 .est-shop.texgen .est-list{border-bottom:1px solid #2a2a2a}
@@ -247,6 +281,9 @@ export const cssTexGen = `
 .est-card.texgen h3{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.02em;text-transform:lowercase}
 .est-card.texgen small{opacity:1;color:#8c8c88}
 .est-card.texgen p{font-size:13px;line-height:1.5}
+.est-card.texgen .tg-probar{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:15px 16px;background:#FF2A1F;color:#0a0a0a;font-weight:700;font-size:15px;text-align:center}
+.est-card.texgen .tg-probar:hover{background:#EDEAE3}
+.est-card.texgen .tg-probar:focus-visible{outline:2px solid #EDEAE3;outline-offset:3px}
 .est-card.texgen .ver{background:#FF2A1F;color:#0a0a0a;font-weight:700}
 .est-card.texgen .feat li:before{background:#FF2A1F}
 .est-card.texgen .specs dt{color:#4AEDD9;opacity:1}
