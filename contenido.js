@@ -57,6 +57,37 @@ export const CONTENIDO = {
       led: '#3dff7a',
       units: 3,
     },
+    {
+      name: 'TEXGEN',
+      type: { es: 'Textura granular en tiempo real · ping-pong · echo · glitch', en: 'Real-time granular texture · ping-pong · echo · glitch' },
+      tagline: { es: 'Convierte tu audio en textura.', en: 'Turn your audio into texture.' },
+      version: 'v2.5',
+      desc: {
+        es: 'Un efecto que toma lo que está sonando y lo convierte en una nube de granos amarrada al tempo de tu proyecto y afinada a tu tonalidad, con ping-pong, eco sincronizado y glitch.',
+        en: 'An effect that takes what is playing and turns it into a cloud of grains locked to your project tempo and tuned to your key, with ping-pong, synced echo and glitch.',
+      },
+      features: [
+        { es: 'Granos cuantizados a la rejilla del tempo, de 1/4 a 1/32 con tresillos', en: 'Grains quantised to the tempo grid, 1/4 to 1/32 with triplets' },
+        { es: 'Siempre tonal: elige key y entre 8 escalas', en: 'Always tonal: pick a key and one of 8 scales' },
+        { es: 'Detect key: escucha tu audio y ajusta la tonalidad', en: 'Detect key: it listens to your audio and sets the key' },
+        { es: 'Size, density y scatter para moldear la nube', en: 'Size, density and scatter to shape the cloud' },
+        { es: 'Ping-pong, eco sincronizado al tempo y glitch', en: 'Ping-pong, tempo-synced echo and glitch' },
+        { es: 'Dos texturas: opal e ice', en: 'Two textures: opal and ice' },
+      ],
+      specs: [
+        [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
+      ],
+      formats: { es: 'Mac', en: 'Mac' },
+      price: '',           // ponle precio cuando soon sea false
+      soon: true,
+      href: '',
+      cta: { es: 'Comprar', en: 'Buy' },
+      finish: 'texgen',
+      gui: './assets/texgen.jpg',
+      gui2: './assets/texgen-ice.jpg',
+      led: '#FF2A1F',
+      units: 3,
+    },
   ],
 
   textos: {
