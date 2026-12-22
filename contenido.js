@@ -8,6 +8,8 @@ export const CONTENIDO = {
   marca: '',          // nombre opcional que sale arriba, en la portada y en la pantalla (vacío = no se muestra)
   enlaceMarca: '',    // a dónde lleva "← marca"
 
+  cuenta: { activa: false },   // "Mis plugins": en true sale el botón en el sitio (en localhost siempre sale)
+
   archivos: {
     glb: './assets/estudio.glb',                     // modelo 3D del cuarto
     gui: './assets/super-evil-duck.jpg',             // captura del plugin

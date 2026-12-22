@@ -1,0 +1,242 @@
+// "Mis plugins": la cuenta del cliente dentro del estudio. Entra con su correo y un código (sin contraseña) y ve
+// sus claves, sus descargas y sus computadoras. Se abre con el botón de arriba a la izquierda o con #mis-plugins.
+import { CONTENIDO } from '../contenido.js';
+
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+export const cuentaVisible = () => !!CONTENIDO.cuenta?.activa || LOCAL;
+
+const TEXTOS = {
+  es: {
+    titulo: 'Mis plugins', cerrar: 'Cerrar', salir: 'Salir',
+    intro: 'Escribe el correo con el que compraste. Te mandamos un código para entrar, sin contraseñas.',
+    correo: 'Correo', enviar: 'Enviar código', enviando: 'Enviando…',
+    revisa: 'Te mandamos un código de 6 números a', codigo: 'Código', entrar: 'Entrar', entrando: 'Entrando…',
+    otro: 'Usar otro correo', reenviar: 'Mandar otro código', reenviado: 'Listo, te mandamos otro',
+    malCorreo: 'Revisa el correo, parece incompleto', malCodigo: 'Ese código no es correcto o ya venció',
+    falla: 'No pudimos conectar. Revisa tu internet e intenta otra vez',
+    version: 'Versión', descargar: 'Descargar para', tambien: 'También para', clave: 'Tu clave', copiar: 'Copiar', copiada: 'Copiada',
+    compus: 'Computadoras', de: 'de', liberar: 'Liberar', seguro: '¿Liberar este lugar?', si: 'Sí', no: 'No', desde: 'desde',
+    pasos: ['Descarga e instala', 'Ábrelo en tu DAW', 'Pega tu clave y listo'],
+    nada: 'No hay compras con este correo', nadaTxt: 'Si compraste con otro, sal y entra con ese.', tienda: 'Ver plugins',
+    ejemplo: 'Vista de ejemplo: entra con cualquier correo y cualquier código de 6 números. Nada se envía.', descargaEjemplo: 'Aquí se bajaría el instalador',
+  },
+  en: {
+    titulo: 'My plugins', cerrar: 'Close', salir: 'Sign out',
+    intro: 'Enter the email you bought with. We will send you a code to sign in, no passwords.',
+    correo: 'Email', enviar: 'Send code', enviando: 'Sending…',
+    revisa: 'We sent a 6-digit code to', codigo: 'Code', entrar: 'Sign in', entrando: 'Signing in…',
+    otro: 'Use another email', reenviar: 'Send another code', reenviado: 'Done, we sent another one',
+    malCorreo: 'Check the email, it looks incomplete', malCodigo: 'That code is wrong or has expired',
+    falla: 'We could not connect. Check your internet and try again',
+    version: 'Version', descargar: 'Download for', tambien: 'Also for', clave: 'Your key', copiar: 'Copy', copiada: 'Copied',
+    compus: 'Computers', de: 'of', liberar: 'Free up', seguro: 'Free up this spot?', si: 'Yes', no: 'No', desde: 'since',
+    pasos: ['Download and install', 'Open it in your DAW', 'Paste your key and go'],
+    nada: 'No purchases with this email', nadaTxt: 'If you bought with another one, sign out and use that.', tienda: 'See plugins',
+    ejemplo: 'Sample view: sign in with any email and any 6-digit code. Nothing is sent.', descargaEjemplo: 'The installer would download here',
+  },
+};
+
+// ---------------------------------------------------------------- datos
+// Por ahora solo existe la versión de ejemplo. La real tendrá estas mismas funciones y hablará con nuestro servidor.
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+let compras = [
+  { plugin: 'TEXGEN', clave: 'TEXGEN-EJEMPLO1-0000-4000-8000-000000000001', limite: 3,
+    compus: [{ id: 'a', nombre: 'MacBook Pro', fecha: '2026-12-22' }, { id: 'b', nombre: 'iMac del estudio', fecha: '2026-12-22' }] },
+  { plugin: 'SUPER EVIL DUCK', clave: 'DUCK-EJEMPLO2-0000-4000-8000-000000000002', limite: 3, compus: [] },
+];
+const datos = {
+  ejemplo: true,
+  async pedirCodigo() { await espera(500); },
+  async entrar(correo, codigo) { await espera(500); return codigo !== '000000'; },
+  async compras(correo) { return correo.startsWith('nuevo@') ? [] : compras; },
+  async liberar(clave, id) { await espera(300); compras = compras.map((c) => (c.clave === clave ? { ...c, compus: c.compus.filter((x) => x.id !== id) } : c)); },
+  descargar: null,
+};
+
+// ---------------------------------------------------------------- pantalla
+function h(tipo, props = {}, ...hijos) {
+  const e = document.createElement(tipo);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on') || k in e) e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  e.append(...hijos.flat().filter((x) => x != null && x !== false));
+  return e;
+}
+
+const idiomaActual = () => {
+  try { const g = localStorage.getItem('est-lang'); if (g === 'es' || g === 'en') return g; } catch {}
+  return (navigator.languages?.[0] || navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+};
+
+let sesion = ''; // correo con el que entró; mientras la página siga abierta
+
+export function abrirCuenta(idioma = idiomaActual()) {
+  if (document.querySelector('.mp')) return;
+  const T = TEXTOS[idioma], Y = (t) => (typeof t === 'string' ? t : t?.[idioma] ?? '');
+  const cuerpo = h('div', { class: 'mp-cuerpo' });
+  const dlg = h('dialog', { class: 'mp', 'aria-label': T.titulo, onclick: (e) => { if (e.target === dlg) dlg.close(); } },
+    h('button', { type: 'button', class: 'mp-x', onclick: () => dlg.close() }, `${T.cerrar} ✕`), cuerpo,
+    datos.ejemplo && h('p', { class: 'mp-ejemplo' }, T.ejemplo));
+  dlg.onkeydown = (e) => e.stopPropagation(); // que el estudio no reaccione a lo que se escribe
+  dlg.onclose = () => {
+    dlg.remove();
+    if (location.hash === '#mis-plugins') history.replaceState(null, '', location.pathname + location.search);
+  };
+  const pintar = (...x) => { cuerpo.replaceChildren(...x.filter(Boolean)); dlg.scrollTop = 0; };
+
+  // Un formulario de un solo campo: lo usan el correo y el código.
+  function formulario({ texto, campo, boton, ocupado, valida, enviar, abajo }) {
+    const aviso = h('p', { class: 'mp-aviso', role: 'status' });
+    const entrada = h('input', { id: 'mp-campo', required: true, ...campo });
+    const b = h('button', { class: 'mp-boton', type: 'submit' }, boton);
+    const f = h('form', { class: 'mp-form', noValidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      if (b.disabled) return;
+      const v = entrada.value.trim(), mal = valida(v);
+      aviso.textContent = mal || '';
+      if (mal) return entrada.focus();
+      b.disabled = true; b.textContent = ocupado;
+      try { const problema = await enviar(v); if (problema) { aviso.textContent = problema; entrada.select(); } }
+      catch { aviso.textContent = T.falla; }
+      b.disabled = false; b.textContent = boton;
+    } }, h('h2', {}, T.titulo), h('p', { class: 'mp-txt' }, ...texto), h('label', { htmlFor: 'mp-campo' }, campo.etiqueta), entrada, b, aviso, abajo?.(aviso));
+    dlg.classList.remove('ancho');
+    pintar(f); entrada.focus();
+  }
+
+  const pantallaCorreo = () => formulario({
+    texto: [T.intro], boton: T.enviar, ocupado: T.enviando,
+    campo: { etiqueta: T.correo, type: 'email', autocomplete: 'email', maxLength: 200, spellcheck: false },
+    valida: (v) => (/^\S+@\S+\.\S+$/.test(v) ? '' : T.malCorreo),
+    enviar: async (v) => { await datos.pedirCodigo(v); pantallaCodigo(v); },
+  });
+
+  const pantallaCodigo = (correo) => formulario({
+    texto: [T.revisa, ' ', h('b', {}, correo)], boton: T.entrar, ocupado: T.entrando,
+    campo: { etiqueta: T.codigo, class: 'mp-codigo', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, placeholder: '······',
+      oninput: (e) => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value.length === 6) e.target.form.requestSubmit(); } },
+    valida: (v) => (/^\d{6}$/.test(v) ? '' : T.malCodigo),
+    enviar: async (v) => { if (!(await datos.entrar(correo, v))) return T.malCodigo; sesion = correo; await biblioteca(); },
+    abajo: (aviso) => h('div', { class: 'mp-links' },
+      h('button', { type: 'button', onclick: pantallaCorreo }, T.otro),
+      h('button', { type: 'button', onclick: async () => { try { await datos.pedirCodigo(correo); aviso.textContent = T.reenviado; } catch { aviso.textContent = T.falla; } } }, T.reenviar)),
+  });
+
+  async function biblioteca() {
+    const lista = await datos.compras(sesion);
+    dlg.classList.add('ancho');
+    pintar(
+      h('header', { class: 'mp-cab' }, h('h2', { tabIndex: -1 }, T.titulo),
+        h('div', { class: 'mp-links' }, h('span', {}, sesion), h('button', { type: 'button', onclick: () => { sesion = ''; pantallaCorreo(); } }, T.salir))),
+      ...(lista.length ? lista.map(tarjeta) : [h('div', { class: 'mp-nada' }, h('h3', {}, T.nada), h('p', { class: 'mp-txt' }, T.nadaTxt),
+        h('button', { type: 'button', class: 'mp-boton', onclick: () => { dlg.close(); document.querySelectorAll('.est-views button')[1]?.click(); } }, T.tienda))]));
+    cuerpo.querySelector('h2').focus({ preventScroll: true });
+  }
+
+  function tarjeta(compra) {
+    const P = CONTENIDO.plugins.find((p) => p.name === compra.plugin) || { name: compra.plugin };
+    const win = /Windows/i.test(navigator.userAgent), so = win ? 'Windows' : 'Mac', otro = win ? 'Mac' : 'Windows';
+    const estado = h('p', { class: 'mp-aviso', role: 'status' });
+    const bajar = (s) => () => (datos.descargar ? datos.descargar(compra, s) : (estado.textContent = `${T.descargaEjemplo} (${s})`));
+    const copiar = h('button', { type: 'button', onclick: async () => {
+      try { await navigator.clipboard.writeText(compra.clave); copiar.textContent = T.copiada; setTimeout(() => { copiar.textContent = T.copiar; }, 1600); }
+      catch { getSelection().selectAllChildren(clave); } // sin permiso para copiar: la deja seleccionada
+    } }, T.copiar);
+    const clave = h('code', {}, compra.clave);
+
+    const compu = (c) => {
+      const li = h('li', {});
+      const normal = () => li.replaceChildren(h('span', {}, c.nombre, h('i', {}, ` ${T.desde} ${new Date(`${c.fecha}T12:00`).toLocaleDateString(idioma, { day: 'numeric', month: 'short', year: 'numeric' })}`)),
+        h('button', { type: 'button', 'aria-label': `${T.liberar} ${c.nombre}`, onclick: pregunta }, T.liberar));
+      const pregunta = () => {
+        const no = h('button', { type: 'button', onclick: normal }, T.no);
+        li.replaceChildren(h('span', {}, T.seguro), h('span', { class: 'mp-sino' }, h('button', { type: 'button', onclick: async () => {
+          try { await datos.liberar(compra.clave, c.id); await biblioteca(); } catch { normal(); estado.textContent = T.falla; }
+        } }, T.si), no));
+        no.focus();
+      };
+      normal();
+      return li;
+    };
+
+    return h('article', { class: `mp-plugin ${P.finish || ''}` },
+      h('img', { src: P.gui || CONTENIDO.archivos.gui, alt: '', loading: 'lazy' }),
+      h('div', { class: 'mp-info' },
+        h('div', { class: 'mp-nombre' }, h('h3', {}, P.finish === 'texgen' ? 'texgen' : P.name), h('small', {}, `${T.version} ${(P.version || '').replace('v', '')}`)),
+        h('button', { type: 'button', class: 'mp-boton', onclick: bajar(so) }, `${T.descargar} ${so}`),
+        h('div', { class: 'mp-links' }, h('button', { type: 'button', onclick: bajar(otro) }, `${T.tambien} ${otro}`)),
+        estado,
+        h('small', {}, T.clave), h('div', { class: 'mp-clave' }, clave, copiar),
+        compra.compus.length
+          ? [h('small', {}, `${T.compus} · ${compra.compus.length} ${T.de} ${compra.limite}`), h('ul', {}, compra.compus.map(compu))]
+          : h('ol', {}, T.pasos.map((p) => h('li', {}, p)))));
+  }
+
+  document.body.append(dlg);
+  dlg.showModal();
+  if (sesion) biblioteca(); else pantallaCorreo();
+}
+
+const TINTA = '#111111', PAPEL = '#EDEAE3';
+document.head.append(h('style', {}, `
+.est-mis{font-family:'IBM Plex Mono',monospace!important;font-size:12px!important;letter-spacing:.06em;text-transform:uppercase;opacity:.8;padding:8px 0!important}
+.est-mis:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.mp{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 40px);margin:auto;padding:28px;border:0;overflow:auto;background:${PAPEL};color:${TINTA};font:15px/1.45 Inter,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mp.ancho{width:min(940px,calc(100vw - 28px))}
+.mp[open]{animation:mpin .45s cubic-bezier(.2,.8,.2,1)}
+.mp::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(5px)}
+@keyframes mpin{from{opacity:0;transform:translateY(14px)}}
+.mp *{box-sizing:border-box}
+.mp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.mp :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.mp h2:focus{outline:0}
+.mp-x{display:block;margin:-10px -10px 6px auto!important;padding:10px!important}
+.mp-x,.mp label,.mp small,.mp-links,.mp-ejemplo,.mp .mp-boton,.mp-clave button,.mp li button{font-family:'IBM Plex Mono',monospace!important;font-size:11px!important;letter-spacing:.06em}
+.mp-x,.mp label,.mp small,.mp .mp-boton{text-transform:uppercase}
+.mp h2{margin:0;font-size:32px;line-height:1.05;font-weight:600;letter-spacing:-.025em}
+.mp h3{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.mp-txt{margin:0;max-width:44ch}
+.mp-txt b{overflow-wrap:anywhere}
+.mp-form{display:flex;flex-direction:column;gap:12px}
+.mp-form label{margin-top:10px;opacity:.65}
+.mp input{width:100%;height:48px;padding:0 14px;border:1px solid ${TINTA};border-radius:0;background:transparent;color:inherit;font:16px Inter,sans-serif}
+.mp input.mp-codigo{font:500 24px 'IBM Plex Mono',monospace;letter-spacing:.42em;text-align:center;text-indent:.42em}
+.mp .mp-boton{display:block;width:100%;padding:16px!important;background:${TINTA};color:${PAPEL};font-size:12px!important;font-weight:500;text-align:center;transition:opacity .15s}
+.mp .mp-boton:hover{opacity:.86}.mp .mp-boton:disabled{opacity:.5;cursor:default}
+.mp-aviso{margin:0;font-size:13px}.mp-aviso:empty{display:none}
+.mp-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+.mp-links button,.mp li button,.mp-clave button{padding:5px 0!important;text-decoration:underline!important;text-underline-offset:3px}
+.mp-ejemplo{margin:22px 0 0;padding-top:12px;border-top:1px dashed ${TINTA};opacity:.6;letter-spacing:0!important}
+.mp-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
+.mp-cab .mp-links{align-items:baseline}.mp-cab span{overflow-wrap:anywhere;opacity:.65}
+.mp-nada{display:flex;flex-direction:column;gap:12px;max-width:380px;padding:12px 0}
+.mp-plugin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;padding:22px;background:#0a0a0b;color:#ededed;--acento:#FF2A1F;--sobre:#0a0a0b;--suave:#8b8b90;--linea:#2a2a2d}
+.mp-plugin+.mp-plugin{margin-top:14px}
+.mp-plugin.duck{--acento:#3dff7a;--sobre:#000;--suave:#a096c8;--linea:#342a58;background:#0b0815}
+.mp-plugin img{display:block;width:100%;align-self:start;border:1px solid var(--linea)}
+.mp-info{display:flex;flex-direction:column;gap:9px;min-width:0}
+.mp-nombre{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;margin-bottom:4px}
+.mp-plugin h3{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-.04em}
+.mp-plugin.duck h3{color:var(--acento);font-size:21px}
+.mp-plugin small{color:var(--suave)}
+.mp-plugin .mp-boton{background:var(--acento);color:var(--sobre);font-weight:700}
+.mp-info>small{margin-top:10px}
+.mp-clave{display:flex;align-items:center;gap:14px;padding:9px 12px;border:1px solid var(--linea)}
+.mp-clave code{flex:1;min-width:0;overflow-wrap:anywhere;font:12px/1.5 'IBM Plex Mono',monospace;user-select:all}
+.mp-info ul,.mp-info ol{margin:0;padding:0;list-style:none;font-size:14px}
+.mp-info ul li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:38px;border-top:1px solid var(--linea)}
+.mp-info li i{font-style:normal;color:var(--suave);font-size:12px}
+.mp-sino{display:flex;gap:18px}
+.mp-info ol{counter-reset:p;margin-top:8px}
+.mp-info ol li{counter-increment:p;padding:5px 0}
+.mp-info ol li:before{content:counter(p);display:inline-block;width:22px;font:700 12px 'IBM Plex Mono',monospace;color:var(--acento)}
+@media (max-width:700px){.est-mis{font-size:10px!important;letter-spacing:.02em}.mp{padding:20px}.mp-plugin{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px;margin-inline:-8px}}
+@media (prefers-reduced-motion:reduce){.mp[open]{animation:none}}
+`));
+
+const porEnlace = () => { if (location.hash === '#mis-plugins' && cuentaVisible()) abrirCuenta(); };
+addEventListener('hashchange', porEnlace);
+porEnlace();
