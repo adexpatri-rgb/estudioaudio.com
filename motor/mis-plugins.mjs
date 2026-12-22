@@ -20,6 +20,8 @@ const TEXTOS = {
     version: 'Versión', descargar: 'Descargar para', tambien: 'También para', clave: 'Tu clave', copiar: 'Copiar', copiada: 'Copiada',
     compus: 'Computadoras', de: 'de', liberar: 'Liberar', seguro: '¿Liberar este lugar?', si: 'Sí', no: 'No', desde: 'desde',
     pasos: ['Descarga e instala', 'Ábrelo en tu DAW', 'Pega tu clave y listo'],
+    bloqueo: '¿Tu Mac no lo deja abrir?', bloqueoTxt: 'Es normal: este instalador todavía no lleva la firma de Apple. Solo pasa la primera vez.',
+    bloqueoPasos: ['Abre el instalador y cierra el aviso con OK o Listo', 'Ve a Ajustes del Sistema → Privacidad y seguridad y baja hasta Seguridad', 'Junto al nombre del instalador, pica Abrir de todos modos y pon la contraseña de tu Mac'],
     nada: 'No hay compras con este correo', nadaTxt: 'Si compraste con otro, sal y entra con ese.', tienda: 'Ver plugins',
     ejemplo: 'Vista de ejemplo: entra con cualquier correo y cualquier código de 6 números. Nada se envía.', descargaEjemplo: 'Aquí se bajaría el instalador',
   },
@@ -37,6 +39,8 @@ const TEXTOS = {
     version: 'Version', descargar: 'Download for', tambien: 'Also for', clave: 'Your key', copiar: 'Copy', copiada: 'Copied',
     compus: 'Computers', de: 'of', liberar: 'Free up', seguro: 'Free up this spot?', si: 'Yes', no: 'No', desde: 'since',
     pasos: ['Download and install', 'Open it in your DAW', 'Paste your key and go'],
+    bloqueo: 'Your Mac will not open it?', bloqueoTxt: 'That is expected: this installer does not carry Apple’s signature yet. It only happens the first time.',
+    bloqueoPasos: ['Open the installer and close the notice with OK or Done', 'Go to System Settings → Privacy & Security and scroll down to Security', 'Next to the installer’s name, click Open Anyway and enter your Mac password'],
     nada: 'No purchases with this email', nadaTxt: 'If you bought with another one, sign out and use that.', tienda: 'See plugins',
     ejemplo: 'Sample view: sign in with any email and any 6-digit code. Nothing is sent.', descargaEjemplo: 'The installer would download here',
   },
@@ -213,7 +217,9 @@ export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
       h('div', { class: 'mp-info' },
         h('div', { class: 'mp-nombre' }, h('h3', {}, P.finish === 'texgen' ? 'texgen' : P.name), v && h('small', {}, `${T.version} ${v}`)),
         hay(so) && h('button', { type: 'button', class: 'mp-boton', onclick: bajar(so) }, `${T.descargar} ${so}`),
-        hay(otro) && h('div', { class: 'mp-links' }, h('button', { type: 'button', onclick: bajar(otro) }, `${T.tambien} ${otro}`)),
+        hay(otro) && !(P.sinFirma && datos.ejemplo) && h('div', { class: 'mp-links' }, h('button', { type: 'button', onclick: bajar(otro) }, `${T.tambien} ${otro}`)),
+        P.sinFirma && !win && hay('Mac') && h('details', { class: 'mp-ayuda', open: !compra.compus.length }, h('summary', {}, T.bloqueo), h('p', {}, T.bloqueoTxt),
+          h('ol', {}, T.bloqueoPasos.map((p) => h('li', {}, p)))),
         !hay(so) && !hay(otro) && h('p', { class: 'mp-aviso' }, T.sinArchivo),
         estado,
         h('small', {}, T.clave), h('div', { class: 'mp-clave' }, clave, copiar),
@@ -278,6 +284,8 @@ document.head.append(h('style', {}, `
 .mp-info ul li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:38px;border-top:1px solid var(--linea)}
 .mp-info li i{font-style:normal;color:var(--suave);font-size:12px}
 .mp-sino{display:flex;gap:18px}
+.mp-ayuda{padding:10px 12px;border:1px solid var(--linea);font-size:13px}.mp-ayuda summary{cursor:pointer;font-weight:600}.mp-ayuda p{margin:8px 0 0;color:var(--suave)}
+.mp-info .mp-ayuda li{display:grid;grid-template-columns:22px 1fr;font-size:13px}
 .mp-info ol{counter-reset:p;margin-top:8px}
 .mp-info ol li{counter-increment:p;padding:5px 0}
 .mp-info ol li:before{content:counter(p);display:inline-block;width:22px;font:700 12px 'IBM Plex Mono',monospace;color:var(--acento)}
