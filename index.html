@@ -7,7 +7,17 @@
 <meta name="description" content="Plugins de audio y música. Mejor con audífonos.">
 <meta property="og:title" content="Estudio">
 <meta property="og:image" content="https://estudioaudio.com/assets/og.png">
-<link rel="icon" href="./assets/favicon.svg">
+<!-- El ícono de la pestaña cambia con el modo claro u oscuro del navegador -->
+<link rel="icon" type="image/svg+xml" href="./assets/favicon-claro.svg">
+<script>
+(function (oscuro) {
+  function poner() {
+    var viejo = document.querySelector('link[rel=icon]'), nuevo = viejo.cloneNode(); // uno nuevo, para que el navegador sí lo cambie
+    nuevo.href = './assets/favicon-' + (oscuro.matches ? 'oscuro' : 'claro') + '.svg'; viejo.replaceWith(nuevo);
+  }
+  poner(); if (oscuro.addEventListener) oscuro.addEventListener('change', poner);
+})(matchMedia('(prefers-color-scheme: dark)'));
+</script>
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
 <style>html, body, #raiz { margin: 0; height: 100%; background: #000; }</style>
