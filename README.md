@@ -9,3 +9,8 @@ Estudio 3D interactivo: beats y plugins.
 - El resto de `motor/` es código compilado del estudio (React + three.js). No se edita a mano.
 - Para verlo en tu compu: `python3 -m http.server 8137` dentro de la carpeta y abre http://localhost:8137
 - Para publicar: `./publicar.sh "qué cambió"` (sube a `main` y hace que nadie vea archivos viejos). En ~1 minuto está en línea. No borres el archivo `CNAME`.
+
+## Visitas y dashboard
+- `motor/visitas.mjs` avisa al servidor (`~/Documents/estudio-servidor`) cuando alguien llega, entra, abre un plugin, ve el video o compra. Sin cookies ni identificadores.
+- Enlaces con etiqueta para publicaciones: `https://estudioaudio.com/?de=instagram-historia-silla` (el dashboard los arma).
+- Para que tus visitas no cuenten: abre una vez `https://estudioaudio.com/?yo` en cada aparato.

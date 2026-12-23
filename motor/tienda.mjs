@@ -1,5 +1,7 @@
 // Compra con Polar: el pago se abre encima de la página, así el cliente no sale de Estudio. Al pagar se abre "Mis plugins".
 // El link de cada plugin va en contenido.js (href). En Polar, Settings → Embedding debe tener estudioaudio.com.
+import { CONTENIDO } from '../contenido.js';
+import { contar } from './visitas.mjs';
 const SCRIPT = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.2/dist/embed.global.js'; // versión fija; la firma impide que cambie
 const FIRMA = 'sha384-e96p3bMSNUJbavzl83jvbh/LCSQfSkbXCpnzovVeJvZR7Cs9PJEEIlJnmC3khotO';
 
@@ -20,6 +22,8 @@ const cuadro = () => [...document.querySelectorAll('body > iframe')].find((f) =>
 
 export async function comprar(url, idioma) {
   if (document.querySelector('.pago-espera') || cuadro()) return; // ya se está abriendo
+  const cual = CONTENIDO.plugins.find((p) => p.href === url)?.name;
+  contar('comprar', cual);
   const id = idioma === 'es' ? 'es' : 'en', antes = document.activeElement;
   const espera = Object.assign(document.createElement('div'), { className: 'pago-espera', innerHTML: `<p role="status">${ABRIENDO[id]}<i></i></p><button type="button">${CANCELAR[id]}</button>` });
   let reloj, cancelado = false;
@@ -40,6 +44,7 @@ export async function comprar(url, idioma) {
     const pago = await Promise.race([window.Polar.EmbedCheckout.create(url, { theme: 'dark' }), lento]);
     if (cancelado) return pago.close(); // Polar avisa a todos los intentos: este ya no debe responder
     pago.addEventListener('success', (e) => {
+      contar('pagado', cual);
       e.preventDefault(); // nos quedamos en Estudio
       pago.close();
       import('./mis-plugins.mjs').then((m) => m.abrirCuenta(idioma, { gracias: true }));
@@ -48,7 +53,7 @@ export async function comprar(url, idioma) {
     if (cancelado) return pago.close();
     // Polar pega su tarjeta arriba y no dice cuánto mide: con Apple Pay ~827 px, con el formulario de tarjeta ~1025.
     pago.iframe.style.setProperty('--alto', window.ApplePaySession?.canMakePayments?.() ? '827px' : '1025px');
-    pago.iframe.classList.add('listo'); quitar();
+    pago.iframe.classList.add('listo'); quitar(); contar('pago', cual);
   } catch { if (!cancelado) location.href = url; } // si algo lo bloquea, el pago se abre en la página de Polar
 }
 

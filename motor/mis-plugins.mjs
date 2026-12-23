@@ -1,5 +1,6 @@
 // "Mis plugins": la cuenta del cliente dentro del estudio. Entra con su correo y un código (sin contraseña) y ve
 // sus claves, sus descargas y sus computadoras. Se abre con el botón de arriba a la izquierda o con #mis-plugins.
+import { contar } from './visitas.mjs';
 import { CONTENIDO } from '../contenido.js';
 import { enlacesLegales } from './tienda.mjs';
 
@@ -114,6 +115,7 @@ const fotoDe = (compra) => CONTENIDO.plugins.find((p) => p.name === compra.plugi
 const fotosListas = (lista) => Promise.race([espera(900), Promise.all(lista.map((c) => Object.assign(new Image(), { src: fotoDe(c) }).decode().catch(() => {})))]);
 
 export function abrirCuenta(idioma = idiomaActual(), { gracias = false } = {}) {
+  contar('cuenta');
   const previo = document.querySelector('.mp');
   if (previo?.open) return;
   previo?.remove(); // se cerró hace un instante

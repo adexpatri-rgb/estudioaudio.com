@@ -1,6 +1,7 @@
 // El rack de estudio (lado izquierdo del cuarto). Este archivo sí se puede editar a mano.
 // K = clases de three.js que le pasa estudio.mjs. Todas las medidas están en metros; 1U = 4.45 cm.
 
+import { contar } from './visitas.mjs';
 const ANCHO = 0.482; // ancho de un equipo de 19"
 const MONO = "'IBM Plex Mono', monospace";
 const lienzo = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -218,6 +219,7 @@ export function crearRack(K, { grupo, U, plugins, cara, unidades, golpes, refs }
 // ------------------------------------------------------------------ pop-up con el video
 function abrirVideo(V, Y) {
   if (document.querySelector('.tg-pop')) return;
+  contar('video', 'TEXGEN');
   const foco = document.activeElement, sitio = window.__est?.A, sonaba = !!sitio?.playing;
   const musica = () => document.querySelector('.est-player .big')?.click();
   if (sonaba) musica(); // la música del estudio se calla y regresa al cerrar
