@@ -14,3 +14,4 @@ Estudio 3D interactivo: beats y plugins.
 - `motor/visitas.mjs` avisa al servidor (`~/Documents/estudio-servidor`) cuando alguien llega, entra, abre un plugin, ve el video o compra. Sin cookies ni identificadores.
 - Enlaces con etiqueta para publicaciones: `https://estudioaudio.com/?de=instagram-historia-silla` (el dashboard los arma).
 - Para que tus visitas no cuenten: abre una vez `https://estudioaudio.com/?yo` en cada aparato.
+- Entrar al dashboard: en la portada, escribe `dashboard` y Enter (`motor/puerta.mjs`).
