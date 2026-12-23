@@ -48,8 +48,9 @@ export const CONTENIDO = {
       ],
       specs: [
         [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
+        [{ es: 'Windows', en: 'Windows' }, { es: 'VST3 · Windows 10+ · 64 bits', en: 'VST3 · Windows 10+ · 64-bit' }],
       ],
-      formats: { es: 'Mac', en: 'Mac' },
+      formats: { es: 'Mac + Windows', en: 'Mac + Windows' },
       price: '$15 USD',    // lo que se paga hoy
       before: '$30',       // precio normal, sale tachado; bórralo (y pon price en $30) cuando acabe la promoción
       promo: '−50%',
