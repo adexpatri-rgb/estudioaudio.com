@@ -48,10 +48,8 @@ export const CONTENIDO = {
       ],
       specs: [
         [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
-        [{ es: 'Instalar', en: 'Install' }, { es: 'La primera vez, tu Mac te pide permiso para abrir el instalador. Te decimos cómo en Mis plugins', en: 'The first time, your Mac asks for permission to open the installer. My plugins shows you how' }],
       ],
       formats: { es: 'Mac', en: 'Mac' },
-      sinFirma: true,      // el instalador aún no lleva la firma de Apple: enseña cómo abrirlo. Quitar al firmarlo
       price: '$15 USD',
       soon: false,
       href: 'https://buy.polar.sh/polar_cl_n8SzQplEMTzOYyaxiYlqFAzisDvlQiXkj0wLQ2DaQO0', // Checkout Link de Polar
