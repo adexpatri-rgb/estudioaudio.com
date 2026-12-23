@@ -242,6 +242,7 @@ function abrirVideo(V, Y) {
     if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === x ? v : x).focus(); } // el foco no se sale del pop-up
   };
   pop.append(x, v); document.body.append(pop); x.focus({ preventScroll: true });
+  v.muted = !!sitio?.mudo; v.volume = sitio?.vol ?? 0.45; // respeta el sonido y el volumen del estudio
   v.play().catch(() => {}); // si el navegador no lo deja arrancar solo, quedan los controles
 }
 

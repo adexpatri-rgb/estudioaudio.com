@@ -20,7 +20,7 @@ addEventListener('keydown', (e) => {
 function sonar(quieto) {
   const A = window.__est?.A, c = A?.ctx;
   if (!c || c.state !== 'running' || A.master.gain.value < 0.01) return () => {};
-  const t0 = c.currentTime + 0.03, volumen = A.master.gain.value, sal = c.createGain();
+  const t0 = c.currentTime + 0.03, volumen = A.vol, sal = c.createGain();
   sal.gain.value = 0.5; sal.connect(c.destination);
   A.master.gain.cancelScheduledValues(t0); A.master.gain.setTargetAtTime(quieto ? volumen * 0.3 : 0.0001, t0, 0.06);
   const nota = (f, t, d, v = 0.16, tipo = 'square', f2) => {
@@ -44,9 +44,8 @@ function sonar(quieto) {
   }
   return () => {
     // si mientras tanto cambió el botón de sonido, manda el botón
-    const mudo = !document.querySelector('.est-eq.go') && !!document.querySelector('.est-pill') && A.playing;
     sal.gain.setTargetAtTime(0, c.currentTime, 0.03);
-    A.master.gain.cancelScheduledValues(c.currentTime); A.master.gain.setTargetAtTime(mudo ? 0.0001 : volumen, c.currentTime, 0.25);
+    A.master.gain.cancelScheduledValues(c.currentTime); A.master.gain.setTargetAtTime(A.mudo ? 0.0001 : A.vol, c.currentTime, 0.25);
   };
 }
 

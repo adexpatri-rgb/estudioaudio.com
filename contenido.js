@@ -101,7 +101,7 @@ export const CONTENIDO = {
 
   textos: {
     es: {
-      tagline: 'Plugins de audio y música. Mejor con audífonos.', enter: 'Entrar al estudio', loading: 'Cargando',
+      tagline: 'Plugins de audio y música. Mejor con audífonos.', enter: 'Entrar con sonido', enterQuiet: 'Entrar sin sonido', loading: 'Cargando',
       soundOn: 'Sonido on', soundOff: 'Sonido off', playing: 'sonando', prev: 'Anterior', play: 'Reproducir', pause: 'Pausa', next: 'Siguiente',
       views: { estudio: 'Estudio', pantalla: 'Beats', plugins: 'Plugins' },
       highcut: 'estás en la tienda', soon: 'Más plugins pronto', back: 'Volver al estudio', ui: 'interfaz del plugin',
@@ -109,7 +109,7 @@ export const CONTENIDO = {
       scrPlaying: 'SONANDO', scrLoading: 'CARGANDO…', scrClick: 'CLIC PARA REPRODUCIR', soonShort: 'Pronto', soonLong: 'Próximamente', lang: 'Idioma',
     },
     en: {
-      tagline: 'Audio plugins and music. Best with headphones.', enter: 'Enter the studio', loading: 'Loading',
+      tagline: 'Audio plugins and music. Best with headphones.', enter: 'Enter with sound', enterQuiet: 'Enter without sound', loading: 'Loading',
       soundOn: 'Sound on', soundOff: 'Sound off', playing: 'playing', prev: 'Previous', play: 'Play', pause: 'Pause', next: 'Next',
       views: { estudio: 'Studio', pantalla: 'Beats', plugins: 'Plugins' },
       highcut: "you're in the shop", soon: 'More plugins soon', back: 'Back to the studio', ui: 'plugin interface',
