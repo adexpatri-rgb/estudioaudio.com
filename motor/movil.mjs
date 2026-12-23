@@ -8,8 +8,8 @@ import { abrirCuenta, cuentaVisible } from './mis-plugins.mjs';
 import { enlacesLegales } from './tienda.mjs';
 
 const T = {
-  es: { menu: 'Menú', cerrar: 'Cerrar', mis: 'Mis plugins', idioma: 'Idioma', sonido: 'Sonido', si: 'Encendido', no: 'Apagado', mas: 'Ver detalles', menos: 'Ver menos', beats: 'Beats', plugins: 'Plugins', lampara: 'Lámpara', pausa: 'Pausar', tocar: 'Reproducir' },
-  en: { menu: 'Menu', cerrar: 'Close', mis: 'My plugins', idioma: 'Language', sonido: 'Sound', si: 'On', no: 'Off', mas: 'See details', menos: 'See less', beats: 'Beats', plugins: 'Plugins', lampara: 'Lamp', pausa: 'Pause', tocar: 'Play' },
+  es: { menu: 'Menú', cerrar: 'Cerrar', mis: 'Mis descargas', idioma: 'Idioma', sonido: 'Sonido', si: 'Encendido', no: 'Apagado', mas: 'Ver detalles', menos: 'Ver menos', beats: 'Beats', plugins: 'Plugins', lampara: 'Lámpara', pausa: 'Pausar', tocar: 'Reproducir' },
+  en: { menu: 'Menu', cerrar: 'Close', mis: 'My downloads', idioma: 'Language', sonido: 'Sound', si: 'On', no: 'Off', mas: 'See details', menos: 'See less', beats: 'Beats', plugins: 'Plugins', lampara: 'Lamp', pausa: 'Pause', tocar: 'Play' },
 };
 
 // ------------------------------------------------------------------ medidas que usa la cámara

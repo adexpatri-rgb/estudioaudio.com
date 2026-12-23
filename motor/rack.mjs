@@ -252,14 +252,15 @@ export function heroTexGen(jsx, jsxs, Fragmento, P, Y, comprar) {
         className: 'hero',
         children: [
           jsx('div', { className: 'tg-logo', children: 'texgen' }),
-          comprar, // el botón de comprar va hasta arriba, antes de "Ver en acción"
-          P.video && jsx('button', { type: 'button', className: 'tg-probar', onClick: () => abrirVideo(P.video, Y), children: Y(P.video.boton) }),
-          jsx('img', { src: P.gui, alt: `${P.name} opal`, loading: 'lazy' }),
+          P.tagline && jsx('h3', { children: Y(P.tagline) }),
+          P.video // el video se abre desde su propia imagen; sin video, se ve la foto del plugin
+            ? jsxs('button', { type: 'button', className: 'tg-probar', onClick: () => abrirVideo(P.video, Y), children: [jsx('img', { src: P.video.poster, alt: '', loading: 'lazy' }), jsx('span', { children: `▶ ${Y(P.video.boton)}` })] })
+            : jsx('img', { src: P.gui, alt: `${P.name} opal`, loading: 'lazy' }),
+          comprar,
           P.gui2 && jsx('img', { src: P.gui2, alt: `${P.name} ice`, loading: 'lazy' }),
         ],
       }),
       jsx('small', { children: Y(P.type) }),
-      P.tagline && jsx('h3', { children: Y(P.tagline) }),
     ],
   });
 }
@@ -294,8 +295,10 @@ export const cssTexGen = `
 .est-card.texgen h3{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.02em;text-transform:lowercase}
 .est-card.texgen small{opacity:1;color:#8c8c88}
 .est-card.texgen p{font-size:13px;line-height:1.5}
-.est-card.texgen .tg-probar{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:15px 16px;background:#FF2A1F;color:#0a0a0a;font-weight:700;font-size:15px;text-align:center}
-.est-card.texgen .tg-probar:hover{background:#EDEAE3}
+.est-card.texgen .tg-probar{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%}
+.est-card.texgen .tg-probar img{aspect-ratio:16/9;object-fit:cover;box-sizing:border-box}
+.est-card.texgen .tg-probar span{position:absolute;left:10px;bottom:10px;padding:9px 13px;background:#FF2A1F;color:#0a0a0a;font-weight:700;font-size:14px}
+.est-card.texgen .tg-probar:hover span{background:#EDEAE3}
 .est-card.texgen .tg-probar:focus-visible{outline:2px solid #EDEAE3;outline-offset:3px}
 .est-card.texgen .ver{background:#FF2A1F;color:#0a0a0a;font-weight:700}
 .est-card.texgen .feat li:before{background:#FF2A1F}
