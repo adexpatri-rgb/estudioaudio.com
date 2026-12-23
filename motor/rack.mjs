@@ -206,6 +206,7 @@ export function crearRack(K, { grupo, U, plugins, cara, unidades, golpes, refs }
   // ---- animación: medidor L/R y cara de TexGen
   let ultimo = 0, vu = 0;
   return {
+    luz(cerca) { luz.intensity = 0.9 * (1 + cerca * 1.6); pantallaMat.emissiveIntensity = 0.8 * (1 + cerca * 0.5); }, // 0 a 1: el mouse está sobre el punto "Plugins"
     tick(t, nivel) {
       vu += (Math.min(1, Math.max(0, (nivel - 0.12) * 1.55)) - vu) * 0.18;
       if (t - ultimo < 1 / 24) return;
