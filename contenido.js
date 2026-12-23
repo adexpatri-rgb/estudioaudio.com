@@ -50,7 +50,9 @@ export const CONTENIDO = {
         [{ es: 'Mac', en: 'Mac' }, { es: 'AU · VST3 · macOS 11+ · Apple Silicon e Intel', en: 'AU · VST3 · macOS 11+ · Apple Silicon and Intel' }],
       ],
       formats: { es: 'Mac', en: 'Mac' },
-      price: '$15 USD',
+      price: '$15 USD',    // lo que se paga hoy
+      before: '$30',       // precio normal, sale tachado; bórralo (y pon price en $30) cuando acabe la promoción
+      promo: '−50%',
       soon: false,
       href: 'https://buy.polar.sh/polar_cl_n8SzQplEMTzOYyaxiYlqFAzisDvlQiXkj0wLQ2DaQO0', // Checkout Link de Polar
       cta: { es: 'Comprar', en: 'Buy' },

@@ -46,6 +46,16 @@ export function moverPuntos(camara, ancho, alto, lugares, avance) {
   if (barra) barra.style.transform = `scaleX(${Math.min(1, avance || 0).toFixed(4)})`;
 }
 
+// Precio de un plugin; en promoción, el normal tachado antes del de hoy (y el porcentaje, donde cabe).
+export function precioDe(P, idioma, conPorcentaje) {
+  if (!P.before) return P.price;
+  return jsxs('span', { className: 'precio', children: [
+    jsx('span', { className: 'precio-voz', children: idioma === 'es' ? 'Antes ' : 'Was ' }), jsx('s', { children: P.before }),
+    jsx('span', { className: 'precio-voz', children: idioma === 'es' ? ', ahora' : ', now' }), ` ${P.price}`,
+    conPorcentaje && P.promo && jsx('em', { children: P.promo }),
+  ] });
+}
+
 // ------------------------------------------------------------------ cabeza del panel de plugins: siempre a la vista, con precio y compra
 export function CabezaPlugins({ abierta, plugins, sel, elegir, cerrar, comprar, idioma, C }) {
   const t = T[idioma], P = plugins[sel], Y = (x) => (x ? x[idioma] : '');
@@ -109,7 +119,7 @@ export function CabezaPlugins({ abierta, plugins, sel, elegir, cerrar, comprar, 
     jsxs('div', { className: 'mv-lema', children: [jsx('span', { children: Y(P.tagline) || Y(P.type) }), jsx('button', { type: 'button', onClick: () => setAlta(!alta), children: alta ? t.menos : t.mas })] }),
     P.soon
       ? jsxs('span', { className: 'mv-comprar pronto', children: [C.soonLong, P.price ? ` · ${P.price}` : ''] })
-      : jsx('a', { className: 'mv-comprar', href: P.href || undefined, target: '_blank', rel: 'noreferrer', onClick: (e) => comprar(e, P.href), children: `${Y(P.cta) || C.soonLong} · ${P.price}` }),
+      : jsx('a', { className: 'mv-comprar', href: P.href || undefined, target: '_blank', rel: 'noreferrer', onClick: (e) => comprar(e, P.href), children: jsxs('span', { children: [`${Y(P.cta) || C.soonLong} · `, precioDe(P, idioma)] }) }),
   ] });
 }
 
@@ -150,6 +160,10 @@ export function Movil({ dentro, vista, irA, beat, sonando, tocar, pausar, mudo, 
 
 const CREMA = '#EDEAE3', LINEA = 'rgba(237,234,227,.16)', MONO = "'IBM Plex Mono',monospace";
 export const cssMovil = `
+.precio{white-space:nowrap}
+.precio s{opacity:.6;font-weight:400;text-decoration-thickness:1.5px}
+.precio em{font-style:normal;margin-left:.6em;padding:1px 5px;border:1px solid currentColor}
+.precio-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mv,.mv-cabeza{display:none}
 @media (max-width:700px){
 .est{--abajo:env(safe-area-inset-bottom,0px);--arriba:env(safe-area-inset-top,0px);--muelle:calc(122px + var(--abajo));-webkit-tap-highlight-color:transparent}
