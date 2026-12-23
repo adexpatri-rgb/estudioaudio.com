@@ -51,9 +51,9 @@ const TEXTOS = {
 // de ejemplo, que sale en localhost. Para probar la real en localhost: ?servidor=http://localhost:8791
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let compras = [
-  { plugin: 'TEXGEN', clave: 'TEXGEN-EJEMPLO1-0000-4000-8000-000000000001', limite: 3,
+  { plugin: 'TEXGEN', clave: 'TEXGEN-EJEMPLO1-0000-4000-8000-000000000001', limite: 2,
     compus: [{ id: 'a', nombre: 'MacBook Pro', fecha: '2026-12-22' }, { id: 'b', nombre: 'iMac del estudio', fecha: '2026-12-22' }] },
-  { plugin: 'SUPER EVIL DUCK', clave: 'DUCK-EJEMPLO2-0000-4000-8000-000000000002', limite: 3, compus: [] },
+  { plugin: 'SUPER EVIL DUCK', clave: 'DUCK-EJEMPLO2-0000-4000-8000-000000000002', limite: 2, compus: [] },
 ];
 const ejemplo = {
   ejemplo: true,
